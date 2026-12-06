@@ -6,9 +6,25 @@
 
 <p align="center"><b>MillieX68000 is free.</b> If it is useful to you, <a href="#supporting-the-project">a donation</a> helps keep it going.</p>
 
-MillieX68000 is an FPGA core for the Analogue Pocket that runs the Sharp X68000 home computer. It is ported from the
-X68000 RTL of the MiSTer project, Puu-san's FPGA X68000, with a new hardware layer for the Pocket. The DMA controller and the floppy drives
-were rewritten smaller to fit, and the sound chip is patched to use less logic.
+MillieX68000 is an FPGA core for the Analogue Pocket that runs the Sharp X68000 home computer.
+
+Sharp sold the X68000 in Japan from 1987. It had a 68000 CPU at 10 MHz, hardware sprites and scrolling backgrounds over
+up to four graphics screens, Yamaha's YM2151 FM chip with an ADPCM voice, and floppy drives that took 1.2 MB disks.
+Arcade companies ported many of their games to it, so its library has versions of Gradius, Street Fighter II,
+Salamander and Parodius close to the arcade boards, next to games written for it alone. It ran Human68k, Sharp's own
+disk operating system, and its software counts on a full keyboard, a mouse and often a hard disk.
+
+The core recreates the machine's chips in logic: the 68000, the CRTC and video controller with the text,
+graphics, sprite and background layers, the YM2151 and the MSM6258 ADPCM, the HD63450 DMA controller, the MFP, the
+floppy controller with two drives, the SASI hard disk interface, the battery SRAM and the clock. The X68000's software
+runs on it as on the real computer, from its own disk images. The machine's ROM is not part of the core: you supply it
+as `boot.rom`.
+
+It is a port of the X68000 RTL of the MiSTer project, Puu-san's FPGA X68000. Most of the machine is compiled unchanged
+from it, with a new hardware layer for the Pocket. Unchanged, it needs about one and a half times the logic the
+Pocket's FPGA has, so the DMA controller, the floppy drives and the memory system were rewritten smaller, and the sound chip is
+patched to use less logic, each checked against the original in simulation. How that was done is in
+[How it is built](#how-it-is-built).
 
 The logic saved there pays for the parts of the X68000 that floppy games alone do not use:
 

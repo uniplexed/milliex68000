@@ -1,0 +1,29 @@
+# jt51_pg: do the octave shift of phinc as a multiply by 2^octave in a DSP instead of an 18-bit 9-way shifter in LUTs.
+diff -ruN a/jt51_pg.v p10/jt51_pg.v
+--- a/jt51_pg.v	2026-11-16 01:33:04.025799900 +0000
++++ p10/jt51_pg.v	2026-11-16 01:51:57.456090300 +0000
+@@ -177,19 +177,12 @@
+ end
+ 
+     // III
++// Octave shift as a multiplication by 2^octave (0 for octaves 9-15), done in a DSP
++wire [ 8:0] octave_pow2_III = octave_III > 4'd8 ? 9'd0 : 9'd1 << octave_III;
++wire [20:0] octave_mul_III  = phinc_III * octave_pow2_III;
++
+ always @(posedge clk) if(cen) begin
+-    case( octave_III )
+-        4'd0:   phase_base_IV   <=  { 8'd0, phinc_III[11:2] };
+-        4'd1:   phase_base_IV   <=  { 7'd0, phinc_III[11:1] };
+-        4'd2:   phase_base_IV   <=  { 6'd0, phinc_III[11:0] };
+-        4'd3:   phase_base_IV   <=  { 5'd0, phinc_III[11:0], 1'b0 };
+-        4'd4:   phase_base_IV   <=  { 4'd0, phinc_III[11:0], 2'b0 };
+-        4'd5:   phase_base_IV   <=  { 3'd0, phinc_III[11:0], 3'b0 };
+-        4'd6:   phase_base_IV   <=  { 2'd0, phinc_III[11:0], 4'b0 };
+-        4'd7:   phase_base_IV   <=  { 1'd0, phinc_III[11:0], 5'b0 };
+-        4'd8:   phase_base_IV   <=  {       phinc_III[11:0], 6'b0 };
+-        default:phase_base_IV   <=  18'd0;
+-    endcase
++    phase_base_IV   <=  octave_mul_III[19:2];
+     pow2ind_IV  <= dt1_kf_III[2:0];
+     dt1_IV      <= dt1_III;
+     dt1_kf_IV   <= dt1_kf_III[5:3];

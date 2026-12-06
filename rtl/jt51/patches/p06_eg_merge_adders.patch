@@ -1,0 +1,55 @@
+# Merge jt51_eg's per-rate decay adders into one adder with a muxed increment, and the three attack incrementers into one.
+diff -ruN a/jt51_eg.v p06/jt51_eg.v
+--- a/jt51_eg.v	2026-11-16 01:33:04.017964200 +0000
++++ p06/jt51_eg.v	2026-11-16 01:45:36.230432200 +0000
+@@ -262,11 +262,12 @@
+ 
+ always @(*) begin : ar_calculation
+     casez( rate_VI[5:2] )
+-        default: ar_sum0_VI = { 3'd0, eg_VI[9:4] } + 9'd1;
+-        4'b1100: ar_sum0_VI = { 3'd0, eg_VI[9:4] } + 9'd1;
+-        4'b1101: ar_sum0_VI = { 2'd0, eg_VI[9:3] } + 9'd1;
+-        4'b111?: ar_sum0_VI = { 1'd0, eg_VI[9:2] } + 9'd1;
++        default: ar_sum0_VI = { 3'd0, eg_VI[9:4] };
++        4'b1100: ar_sum0_VI = { 3'd0, eg_VI[9:4] };
++        4'b1101: ar_sum0_VI = { 2'd0, eg_VI[9:3] };
++        4'b111?: ar_sum0_VI = { 1'd0, eg_VI[9:2] };
+     endcase
++    ar_sum0_VI = ar_sum0_VI + 9'd1;   // one incrementer for all rates
+     if( rate_VI[5:4] == 2'b11 )
+         ar_sum_VI = step_VI ? { ar_sum0_VI, 1'b0 } : { 1'b0, ar_sum0_VI };
+     else
+@@ -275,6 +276,18 @@
+ end
+ 
+ 
++reg [9:0] dr_inc_VI;
++
++always @(*) begin : decay_increment
++    case( rate_VI[5:2] )
++        4'b1100: dr_inc_VI = { 8'd0, step_VI, ~step_VI }; // 12
++        4'b1101: dr_inc_VI = { 7'd0, step_VI, ~step_VI, 1'b0 }; // 13
++        4'b1110: dr_inc_VI = { 6'd0, step_VI, ~step_VI, 2'b0 }; // 14
++        4'b1111: dr_inc_VI = 10'd8;// 15
++        default: dr_inc_VI = { 9'd0, step_VI };
++    endcase
++end
++
+ always @(posedge clk) if(cen) begin
+     if( ar_off_VI )
+         eg_VII <= 10'd0;
+@@ -293,13 +306,7 @@
+     else begin : DECAY_SUM
+         if( sum_up ) begin
+             if ( eg_VI<= (10'd1023-10'd8) )
+-                case( rate_VI[5:2] )
+-                    4'b1100: eg_VII <= eg_VI + { 8'd0, step_VI, ~step_VI }; // 12
+-                    4'b1101: eg_VII <= eg_VI + { 7'd0, step_VI, ~step_VI, 1'b0 }; // 13
+-                    4'b1110: eg_VII <= eg_VI + { 6'd0, step_VI, ~step_VI, 2'b0 }; // 14
+-                    4'b1111: eg_VII <= eg_VI + 10'd8;// 15
+-                    default: eg_VII <= eg_VI + { 9'd0, step_VI };
+-                endcase
++                eg_VII <= eg_VI + dr_inc_VI;
+             else eg_VII <= 10'h3FF;
+         end
+         else eg_VII <= eg_VI;

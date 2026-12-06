@@ -1,0 +1,6 @@
+# Quartus file list for pll_core (paths relative to this file), as upstream's rtl/pll/pll_0002.qip.
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) "pll_core.v"]
+set_global_assignment -name VERILOG_FILE [file join $::quartus(qip_path) "pll_core_0002.v"]
+set_instance_assignment -name PLL_COMPENSATION_MODE DIRECT -to "*pll_core_0002*|altera_pll:altera_pll_*|*"
+set_instance_assignment -name PLL_AUTO_RESET OFF -to "*pll_core_0002*|altera_pll:altera_pll_*|*"
+set_instance_assignment -name PLL_BANDWIDTH_PRESET AUTO -to "*pll_core_0002*|altera_pll:altera_pll_*|*"

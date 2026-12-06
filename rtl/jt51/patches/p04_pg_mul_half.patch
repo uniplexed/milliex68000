@@ -1,0 +1,21 @@
+# Fold the MUL=0 (x0.5) case of jt51_pg into the multiplier (x2*MUL then drop the LSB), removing a 20-bit mux.
+diff -ruN a/jt51_pg.v p04/jt51_pg.v
+--- a/jt51_pg.v	2026-11-16 01:33:04.025799900 +0000
++++ p04/jt51_pg.v	2026-11-16 01:42:56.992060000 +0000
+@@ -218,11 +218,12 @@
+ end
+ 
+     // VI APPLY_MUL
++// MUL=0 means x0.5: multiply by 2*MUL (by 1 for MUL=0) and drop the LSB,
++// so the halving needs no 20-bit mux after the multiplier
++wire [20:0] step2_VI = phase_base_VI * ( mul_VI==4'd0 ? 5'd1 : { mul_VI, 1'b0 } );
++
+ always @(posedge clk) if(cen) begin
+-    if( mul_VI==4'd0 )
+-        phase_step_VII  <= { 1'b0, phase_base_VI[19:1] };
+-    else
+-        phase_step_VII  <= phase_base_VI * mul_VI;
++    phase_step_VII  <= step2_VI[20:1];
+ end
+ 
+ // VII have same number of stages as jt51_envelope

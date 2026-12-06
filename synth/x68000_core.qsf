@@ -1,0 +1,195 @@
+# X68000 core for the Analogue Pocket: what every build of the core shares.
+# Later tasks add the source files here.
+
+source ../pocket_common.qsf
+# Task 11b: full fitter effort and extra physical synthesis effort for the 80 MHz video paths (fit-log, the
+# F12 knob sweep: -0.318 to -0.153 ns on F12's tree; the template's AUTO FIT and the default effort are kept for
+# the other projects that source pocket_common.qsf)
+set_global_assignment -name FITTER_EFFORT "STANDARD FIT"
+set_global_assignment -name PHYSICAL_SYNTHESIS_EFFORT EXTRA
+# Task 11b: the PSRAM1 read capture's clocks placed. The fitter's choice of output counter and global buffer moved
+# the chip clock's path by up to 0.61 ns (F14 SEED 5 failed the capture by 0.242 ns). F15 pinned F14's pair (window
+# 0.67 ns, centred); F16 pins SEED 4's: the 80 MHz capture clock general[0] on a far counter (Y7), whose extra
+# latency grows with the slow corner as the chip's round trip does, so the window is 1.05 ns and biased to setup
+# (+0.682 / +0.364 ns in every seed), the side board flight time eats. general[1] (40 MHz) is pinned beside it so
+# the 80/40 MHz skew stays fixed; general[3] is PSRAM1's chip clock (pll_core outclk_4). fit-log: F15, F16.
+set_location_assignment PLLOUTPUTCOUNTER_X54_Y7_N1 -to "core_top:ic|x68000_pocket:x68000|pll_core:pll|pll_core_0002:pll_inst|altera_pll:altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER"
+set_location_assignment PLLOUTPUTCOUNTER_X54_Y6_N1 -to "core_top:ic|x68000_pocket:x68000|pll_core:pll|pll_core_0002:pll_inst|altera_pll:altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER"
+set_location_assignment PLLOUTPUTCOUNTER_X54_Y3_N1 -to "core_top:ic|x68000_pocket:x68000|pll_core:pll|pll_core_0002:pll_inst|altera_pll:altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER"
+set_location_assignment CLKCTRL_G4 -to "core_top:ic|x68000_pocket:x68000|pll_core:pll|pll_core_0002:pll_inst|altera_pll:altera_pll_i|outclk_wire[0]~CLKENA0"
+set_location_assignment CLKCTRL_G5 -to "core_top:ic|x68000_pocket:x68000|pll_core:pll|pll_core_0002:pll_inst|altera_pll:altera_pll_i|outclk_wire[1]~CLKENA0"
+set_location_assignment CLKCTRL_G10 -to "core_top:ic|x68000_pocket:x68000|pll_core:pll|pll_core_0002:pll_inst|altera_pll:altera_pll_i|outclk_wire[3]~CLKENA0"
+
+set_global_assignment -name TOP_LEVEL_ENTITY apf_top
+set_global_assignment -name OPTIMIZATION_MODE "AGGRESSIVE PERFORMANCE"
+
+# upstream's memory init files are named from its repository root (rtl/MFP/KBIF/ktbln_m.mif, ...)
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer/rtl
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer/rtl/diskemu
+
+# DMA: the shared-engine DMA63450 (replaces upstream DMAC/dmac.qip; g_srff comes with LIB/lib.qip below)
+set_global_assignment -name VHDL_FILE ../../rtl/dma/dmach.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/dma/DMA63450.vhd
+
+# jt51, patched into build/jt51 by tools/jt51_patch.py
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_acc.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_csr_ch.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_csr_op.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_eg.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_exp2lin.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_exprom.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_kon.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_lfo.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_lin2exp.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_mmr.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_mod.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_noise.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_noise_lfsr.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_op.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_pg.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_phinc_rom.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_phrom.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_pm.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_reg.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_reg_ch.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_sh.v
+set_global_assignment -name VERILOG_FILE ../../build/jt51/jt51_timers.v
+
+# Memory system (PSRAM0 main RAM, SDRAM GVRAM, PSRAM1 TVRAM)
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/mem/x68_pocket_mem.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/mem/gv_sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/mem/sdram_fp.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/mem/tv_burst.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/mem/cram_burst.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/mem/cram_ctrl.sv
+# (CACHEMEMWN, which gv_sdram and tv_burst use, comes with cycV/cycv.qip below)
+# PSRAM1 read data is taken off the pad by cram_burst's rdata: keep it in the input cell, where pocket.sdc's window
+# and sim/mem's delays (the fitted STA's) put it
+set_instance_assignment -name FAST_INPUT_REGISTER ON -to cram1_dq[*]
+
+# The machine: X68K_top with the Pocket memory system, the unified floppy, one OPM and no MIDI board.
+# Upstream's files as synth/x68000_pocket/x68000_pocket.qsf lists them (MiSTer's emu, sys/ and PLL excepted: the
+# Pocket top level replaces them), less what this core replaces: DMAC/dmac.qip (rtl/dma), sound/jt51 (build/jt51),
+# IKAOPM, USART (only em3802 used it), em3802, memcont/cachecont/SDRAMC/gvram_ctrl/tvram_ddr (rtl/mem), FDCs and
+# the XDF engine (rtl/fdd), vidcont/vc_compositor/spritec (rtl/video), rp5c15 (rtl/rtc). A qip that mixes kept and
+# replaced files is listed file by file. fx68k is listed file by file to leave out fx68k.sdc (constraints: Task 10).
+set_global_assignment -name VHDL_FILE ../../rtl/top/X68K_top.vhd
+
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/FX68K/fx68k.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/FX68K/fx68kAlu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/FX68K/uaddrPla.sv
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/cycV/cycv.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/GPALETTE/gpalette.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/LIB/lib.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/MFP/mfp.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/MFP/KBIF/ktble0_m.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/MFP/KBIF/ktbln_m.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/SCC/scc.qip
+
+# rtc.qip less rp5c15
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/rtc/rtcbody.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/rtc/rp5c15.vhd
+
+# sound.qip less em3802
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/sound/adpcm6258/e6258.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/sound/adpcm6258/calcadpcm.vhd
+
+# sprite.qip less spritec
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/sprreg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/sprram.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/video/spritec.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/slinebuf.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/sline.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/pcgram.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/bgvram.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/ramreg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/sprregs.vhd
+
+# video.qip less vidcont and vc_compositor; mister_sync and x68k_native_crtc are the rtl/video copies (fast-mode stretch)
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/video_timing_800x600_pkg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/synccont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/VTIMING.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/VTIMINGX68.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/font/fontrom.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/CRTCX68TXT.vhd
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/video/mister_sync.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/x68k_linedoubler.sv
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/textscrv.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/vcaddr_pkg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/txtpal.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/txtpraml.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/txtpramh.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/video/vc_compositor.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/video/vidcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/vcreg.vhd
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/x68k_video_cdc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/x68k_video_window.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/video/x68k_native_crtc.sv
+# x68k_video_clock and pll_native: the rtl/pocket copies with the M/C/K words and reference for 74.25 MHz (Task 10)
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68k_video_clock.sv
+set_global_assignment -name VERILOG_FILE ../../rtl/pocket/pll_native.v
+
+# memory.qip less memcont, cachecont, SDRAMC, gvram_ctrl (tvram_ddr.sv is not in it)
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/memory/cachesel.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/memory/cacheext.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/memory/nvram.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/memory/cereg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/memory/vrcack.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/memory/gvram_bram.vhd
+
+# diskemu for SASI, SxSI and SRAM: the POCKET copy without its D88 floppy path; the SRAM's block is ours (port B = APF's save file)
+set_global_assignment -name HEX_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sramdefault.hex
+set_global_assignment -name VHDL_FILE ../../rtl/mem/sramram_dc.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sramcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sxsidrv_rom.vhd
+set_global_assignment -name MIF_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sxsidrv.mif
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sasidev.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sectram.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/disk/diskemu.vhd
+# FDC_timing: the package X68K_top uses (diskemu's FDemu, its other user, is gone: rtl/disk/diskemu.vhd)
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/FDC_timing.vhd
+
+# The unified floppy and the two XDF-path files its FDC uses
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC_xdf/seekcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu_xdf/heademu.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/fdd/fdu_fdc.vhd
+set_global_assignment -name VHDL_FILE ../../rtl/fdd/fdu.vhd
+
+# Common top-level files of upstream rtl/
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/sasiif.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/PS2IF.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/pcmclk.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/contrast.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/contcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/X68mmapCV.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/INTcont.vhd
+# the POCKET copy: a stop mid-block waits for the memory side (sim/rcpy)
+set_global_assignment -name VHDL_FILE ../../rtl/video/rastercopy.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/wrreg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/bwlatch.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/pwrcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/IOcont.vhd
+set_global_assignment -name VERILOG_FILE ../../upstream/X68000_MiSTer/rtl/xe1ap.v
+
+# Pocket layer: host/target commands, block device, input, on-screen keyboard, video and audio out, PLL writer
+# (osk_font.hex is read by name, so rtl/pocket joins the search path)
+set_global_assignment -name SEARCH_PATH ../../rtl/pocket
+set_global_assignment -name VERILOG_FILE ../../rtl/apf/core_bridge_cmd.v
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_apf.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_media.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_disk_swap.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_input.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_osk.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_video_out.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/audio_i2s.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/pll_cfg_min.sv
+
+# The Pocket top level: core_top (instantiated by apf_top) and the X68000 around X68K_top (upstream X68000.sv).
+# pll_native.v (above) stays on purpose: it is the video PLL x68k_video_clock reprograms per CRTC mode, the only
+# PLL of upstream's that the Pocket top keeps (MiSTer's pll is replaced by pll_core).
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/top/x68000_pocket.sv
+# pll_core: 80 / 40 / 40 +90 MHz and the SDRAM clock from clk_74a (Task 10)
+set_global_assignment -name QIP_FILE ../../rtl/pocket/pll_core.qip
+set_global_assignment -name VERILOG_FILE ../../rtl/top/core_top.v

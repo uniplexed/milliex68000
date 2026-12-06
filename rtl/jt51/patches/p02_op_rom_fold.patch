@@ -1,0 +1,231 @@
+# Fold jt51_op's sine/exp row muxes and adders into the phrom/exprom tables (256x12 and 256x10, same latency), so both map to M10K instead of ~150 LUTs.
+diff -ruN a/jt51_exprom.v p02/jt51_exprom.v
+--- a/jt51_exprom.v	2026-11-16 01:33:04.019516100 +0000
++++ p02/jt51_exprom.v	2026-11-16 01:58:50.418904300 +0000
+@@ -27,13 +27,21 @@
+ 
+ module jt51_exprom
+ (
+-    input [4:0]         addr,
++    input [7:0]         addr,    // attenuation LSBs: row in [7:6], entry in [5:1], fine bit in [0]
+     input               clk,
+     input               cen,
+-    output reg [44:0]   exp
++    output reg [9:0]    mantissa // two clock enables after addr, like jt51_op's mantissa_XIII
+ );
+ 
+     reg [44:0] explut[31:0];
++    // the row selection and etf+etg sum of jt51_op are folded into the table,
++    // so the whole computation is a single 256x10 block-RAM read
++    reg [9:0] mant_lut[255:0];
++    reg [44:0] e;
++    reg [ 9:0] etf;
++    reg [ 2:0] etg;
++    reg [ 7:0] addr_l;
++    integer i;
+     initial
+     begin
+     explut[0] = 45'b111110101011010110001011010000010010111011011;
+@@ -68,10 +76,21 @@
+     explut[29] = 45'b011001101010110111000001100111101100001011011;
+     explut[30] = 45'b011000100000110110000001100100010000000110010;
+     explut[31] = 45'b010111010010110101000001100001001100000000011;
++    for( i=0; i<256; i=i+1 ) begin
++        e = explut[ (i>>1) & 31 ];
++        case( (i>>6) & 3 )
++            0: begin etf = { 1'b1, e[44:36] }; etg = { 1'b1, e[35:34] }; end
++            1: begin etf = e[33:24];           etg = { 2'b10, e[23] };   end
++            2: begin etf = { 1'b0, e[22:14] }; etg = e[13:11];           end
++            default: begin etf = { 2'b00, e[10:3] }; etg = e[2:0];      end
++        endcase
++        mant_lut[i] = etf + { 7'd0, (i & 1) ? 3'd0 : etg }; // carry-out discarded
++    end
+     end
+ 
+     always @ (posedge clk) if(cen) begin
+-        exp <= explut[addr];
++        addr_l   <= addr;
++        mantissa <= mant_lut[addr_l];
+     end
+ 
+ endmodule
+diff -ruN a/jt51_op.v p02/jt51_op.v
+--- a/jt51_op.v	2026-11-16 01:33:04.025284900 +0000
++++ p02/jt51_op.v	2026-11-16 01:58:50.463011200 +0000
+@@ -163,52 +163,25 @@
+     phaselo_XI <= aux_X;
+ end
+ 
+-wire [45:0] sta_XI;
++wire [11:0] logsin_XI;
+ 
+ jt51_phrom u_phrom(
+     .clk    ( clk       ),
+     .cen    ( cen       ),
+-    .addr   ( aux_X[5:1]),
+-    .ph     ( sta_XI    )
++    .addr   ( aux_X     ),
++    .logsin ( logsin_XI )
+ );
+ 
+ // REGISTER/CYCLE 11
+ // Sine table    
+ // Main sine table body
+-reg [18:0]  stb;
+-reg [10:0]  stf, stg;
+ reg [11:0]  logsin;
+ reg [10:0]  subtresult;
+ reg [11:0]  atten_internal_XI;
+ 
+ always @(*) begin
+-    //sta_XI = sinetable[ phaselo_XI[5:1] ];
+-    // 2-bit row chooser
+-    case( phaselo_XI[7:6] )
+-        2'b00: stb = { 10'b0, sta_XI[29], sta_XI[25], 2'b0, sta_XI[18], 
+-            sta_XI[14], 1'b0, sta_XI[7] , sta_XI[3] };
+-        2'b01: stb = { 6'b0 , sta_XI[37], sta_XI[34], 2'b0, sta_XI[28], 
+-            sta_XI[24], 2'b0, sta_XI[17], sta_XI[13], sta_XI[10], sta_XI[6], sta_XI[2] };
+-        2'b10: stb = { 2'b0, sta_XI[43], sta_XI[41], 2'b0, sta_XI[36],
+-            sta_XI[33], 2'b0, sta_XI[27], sta_XI[23], 1'b0, sta_XI[20],
+-            sta_XI[16], sta_XI[12], sta_XI[9], sta_XI[5], sta_XI[1] };
+-        2'b11: stb = {
+-              sta_XI[45], sta_XI[44], sta_XI[42], sta_XI[40]
+-            , sta_XI[39], sta_XI[38], sta_XI[35], sta_XI[32]
+-            , sta_XI[31], sta_XI[30], sta_XI[26], sta_XI[22]
+-            , sta_XI[21], sta_XI[19], sta_XI[15], sta_XI[11]
+-            , sta_XI[8], sta_XI[4], sta_XI[0] };
+-        default: stb = 19'dx;
+-    endcase
+-    // Fixed value to sum
+-    stf = { stb[18:15], stb[12:11], stb[8:7], stb[4:3], stb[0] };
+-    // Gated value to sum; bit 14 is indeed used twice
+-    if( phaselo_XI[0] )
+-        stg = { 2'b0, stb[14], stb[14:13], stb[10:9], stb[6:5], stb[2:1] };
+-    else
+-        stg = 11'd0;
+-    // Sum to produce final logsin value
+-    logsin = stf + stg; // Carry-out of 11-bit addition becomes 12th bit
++    // Row chooser, fixed and gated sums are precomputed in jt51_phrom
++    logsin = logsin_XI;
+     // Invert-subtract logsin value from EG attenuation value, with inverted carry
+     // In the actual chip, the output of the above logsin sum is already inverted.
+     // The two LSBs go through inverters (so they're non-inverted); the eg_atten_XI signal goes through inverters.
+@@ -225,17 +198,16 @@
+ 
+ // Register cycle 12
+ // Exponential table
+-wire [44:0] exp_XII;
+ reg  [11:0] totalatten_XII;
+-reg  [12:0] etb;
+-reg  [ 9:0] etf;
+-reg  [ 2:0] etg;
++wire [ 9:0] mantissa_XIII;
+ 
++// Row chooser and etf+etg sum are precomputed in jt51_exprom,
++// which registers its address (XII) and its output (XIII)
+ jt51_exprom u_exprom(
+-    .clk    ( clk           ),
+-    .cen    ( cen           ),
+-    .addr   ( atten_internal_XI[5:1] ),
+-    .exp    ( exp_XII       )
++    .clk     ( clk           ),
++    .cen     ( cen           ),
++    .addr    ( atten_internal_XI[7:0] ),
++    .mantissa( mantissa_XIII )
+ );
+ 
+ always @(posedge clk) if(cen) begin
+@@ -245,35 +217,9 @@
+ //wire [1:0] et_sel  = totalatten_XII[7:6];
+ //wire [4:0] et_fine = totalatten_XII[5:1];
+ 
+-// Main sine table body
+-always @(*) begin    
+-    // 2-bit row chooser    
+-    case( totalatten_XII[7:6] )
+-        2'b00: begin
+-                etf = { 1'b1, exp_XII[44:36]  };
+-                etg = { 1'b1, exp_XII[35:34] };             
+-            end
+-        2'b01: begin
+-                etf = exp_XII[33:24];
+-                etg = { 2'b10, exp_XII[23] };               
+-            end
+-        2'b10: begin
+-                etf = { 1'b0, exp_XII[22:14]  };
+-                etg = exp_XII[13:11];               
+-            end
+-        2'b11: begin
+-                etf = { 2'b00, exp_XII[10:3]  };
+-                etg = exp_XII[2:0];
+-            end
+-    endcase 
+-end
+-
+-reg [9:0]   mantissa_XIII;
+ reg [3:0]   exponent_XIII;
+ 
+ always @(posedge clk) if(cen) begin
+-    //RESULT
+-    mantissa_XIII <= etf + { 7'd0, totalatten_XII[0] ? 3'd0 : etg }; //carry-out discarded
+     exponent_XIII <= totalatten_XII[11:8];
+ end
+ 
+diff -ruN a/jt51_phrom.v p02/jt51_phrom.v
+--- a/jt51_phrom.v	2026-11-16 01:33:04.027311000 +0000
++++ p02/jt51_phrom.v	2026-11-16 01:58:50.405194800 +0000
+@@ -26,13 +26,20 @@
+ 
+ module jt51_phrom
+ (
+-	input [4:0] addr,
++	input [7:0] addr,	// full phase: row in [7:6], table entry in [5:1], fine bit in [0]
+ 	input clk,
+ 	input cen,
+-	output reg [45:0] ph
++	output reg [11:0] logsin
+ );
+ 
+ 	reg [45:0] sinetable[31:0];
++	// the row selection and the fixed + gated sum of jt51_op are folded into
++	// the table, so the whole computation is a single 256x12 block-RAM read
++	reg [11:0] logsin_lut[255:0];
++	reg [45:0] sta;
++	reg [18:0] stb;
++	reg [10:0] stf, stg;
++	integer i;
+ 	initial
+ 	begin
+ 	sinetable[5'd0 ] = 46'b0001100000100100010001000010101010101001010010;
+@@ -68,9 +75,30 @@
+ 	sinetable[5'd30] = 46'b1011010111010011111011011110000100110010100001;
+ 	sinetable[5'd31] = 46'b1110011011110001111011100111100001110110100111;
+ 
++	for( i=0; i<256; i=i+1 ) begin
++		sta = sinetable[ (i>>1) & 31 ];
++		case( (i>>6) & 3 )
++			0: stb = { 10'b0, sta[29], sta[25], 2'b0, sta[18],
++				sta[14], 1'b0, sta[7] , sta[3] };
++			1: stb = { 6'b0 , sta[37], sta[34], 2'b0, sta[28],
++				sta[24], 2'b0, sta[17], sta[13], sta[10], sta[6], sta[2] };
++			2: stb = { 2'b0, sta[43], sta[41], 2'b0, sta[36],
++				sta[33], 2'b0, sta[27], sta[23], 1'b0, sta[20],
++				sta[16], sta[12], sta[9], sta[5], sta[1] };
++			default: stb = {
++				  sta[45], sta[44], sta[42], sta[40]
++				, sta[39], sta[38], sta[35], sta[32]
++				, sta[31], sta[30], sta[26], sta[22]
++				, sta[21], sta[19], sta[15], sta[11]
++				, sta[8], sta[4], sta[0] };
++		endcase
++		stf = { stb[18:15], stb[12:11], stb[8:7], stb[4:3], stb[0] };
++		stg = (i & 1) ? { 2'b0, stb[14], stb[14:13], stb[10:9], stb[6:5], stb[2:1] } : 11'd0;
++		logsin_lut[i] = {1'b0, stf} + {1'b0, stg};
++	end
+ 	end
+ 
+ 	always @ (posedge clk) if(cen)
+-		ph <= sinetable[addr];
++		logsin <= logsin_lut[addr];
+ 
+ endmodule

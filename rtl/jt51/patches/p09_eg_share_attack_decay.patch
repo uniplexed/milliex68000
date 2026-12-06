@@ -1,0 +1,52 @@
+# (applies on top of p06) jt51_eg: attack subtract+compare and decay add share one 11-bit adder; attack result gated by its carry.
+diff -ruN p06/jt51_eg.v p09/jt51_eg.v
+--- p06/jt51_eg.v	2026-11-16 01:45:36.230432200 +0000
++++ p09/jt51_eg.v	2026-11-16 01:50:22.474511500 +0000
+@@ -258,7 +258,7 @@
+ ///////////////////////////////////////
+ // VI
+ reg [8:0] ar_sum0_VI;
+-reg [9:0] ar_result_VI, ar_sum_VI;
++reg [9:0] ar_sum_VI;
+ 
+ always @(*) begin : ar_calculation
+     casez( rate_VI[5:2] )
+@@ -272,7 +272,6 @@
+         ar_sum_VI = step_VI ? { ar_sum0_VI, 1'b0 } : { 1'b0, ar_sum0_VI };
+     else
+         ar_sum_VI = step_VI ? { 1'b0, ar_sum0_VI } : 10'd0;
+-    ar_result_VI = ar_sum_VI<eg_VI ? eg_VI-ar_sum_VI : 10'd0;
+ end
+ 
+ 
+@@ -288,6 +287,13 @@
+     endcase
+ end
+ 
++// Attack (eg - ar_sum) and decay (eg + increment) share one adder. For the
++// attack, bit 10 is set when ar_sum <= eg, otherwise the result is zero.
++wire        attack_VI  = state_in_VI == ATTACK;
++wire [10:0] eg_step_VI = { 1'b0, eg_VI }
++                       + ( attack_VI ? { 1'b0, ~ar_sum_VI } : { 1'b0, dr_inc_VI } )
++                       + { 10'd0, attack_VI };
++
+ always @(posedge clk) if(cen) begin
+     if( ar_off_VI )
+         eg_VII <= 10'd0;
+@@ -299,14 +305,14 @@
+         if( rate_VI[5:1] == 5'h1f )
+             eg_VII <= eg_VI;
+         else if( sum_up && eg_VI != 10'd0 )
+-            eg_VII <= ar_result_VI;
++            eg_VII <= eg_step_VI[10] ? eg_step_VI[9:0] : 10'd0;
+         else
+             eg_VII <= eg_VI;
+     end
+     else begin : DECAY_SUM
+         if( sum_up ) begin
+             if ( eg_VI<= (10'd1023-10'd8) )
+-                eg_VII <= eg_VI + dr_inc_VI;
++                eg_VII <= eg_step_VI[9:0];
+             else eg_VII <= 10'h3FF;
+         end
+         else eg_VII <= eg_VI;

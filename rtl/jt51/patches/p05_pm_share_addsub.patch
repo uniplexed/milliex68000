@@ -1,0 +1,52 @@
+# Share one adder chain between jt51_pm's addition and subtraction paths (operand muxed/inverted by 'add'), instead of computing both and muxing.
+diff -ruN a/jt51_pm.v p05/jt51_pm.v
+--- a/jt51_pm.v	2026-11-16 01:33:04.027311000 +0000
++++ p05/jt51_pm.v	2026-11-16 01:44:36.699411600 +0000
+@@ -28,7 +28,8 @@
+ );
+ 
+ reg [ 9:0] lim;
+-reg [13:0] kcex0, kcex1;
++reg [13:0] kcex0, kcex1;   // shared by the addition and the subtraction
++reg [13:0] modex;
+ reg [ 1:0] extra;
+ 
+ reg [ 6:0] kcin;
+@@ -55,13 +56,10 @@
+             else if( lim>=10'd128 ) extra = 2'd1;
+             else extra = 2'd0;
+     endcase
+-    kcex0 = {1'b0,kcin,kf_I} + { 6'd0, extra, 6'd0 } + { 5'd0, mod_I };
+-    kcex1 = kcex0[7:6]==2'd3 ? kcex0 + 14'd64 : kcex0;
+ end
+ 
+ reg signed [ 9:0] slim;
+ reg        [ 1:0] sextra;
+-reg        [13:0] skcex0, skcex1;
+ 
+ always @(*) begin : subtraction
+     slim = { 1'd0, mod_I } - { 4'd0, kf_I };
+@@ -80,15 +78,20 @@
+             else if( slim>=10'sd193 ) sextra = 2'd1;
+             else sextra = 2'd0;
+     endcase
+-    skcex0 = {1'b0,kcin,kf_I} - { 6'd0, sextra, 6'd0 } - { 5'd0, mod_I };
+-    skcex1 = skcex0[7:6]==2'd3 ? skcex0 - 14'd64 : skcex0;
++end
++
++// One adder for both directions: the subtraction adds the inverted operand plus one
++always @(*) begin : add_or_subtract
++    modex = { 6'd0, add ? extra : sextra, 6'd0 } + { 5'd0, mod_I };
++    kcex0 = {1'b0,kcin,kf_I} + ( add ? modex : ~modex ) + { 13'd0, ~add };
++    kcex1 = kcex0[7:6]==2'd3 ? kcex0 + ( add ? 14'd64 : -14'd64 ) : kcex0;
+ end
+ 
+ always @(*) begin : mux
+     if ( add )
+         kcex = kcex1[13] | carry ? {3'd7, 4'd14, 6'd63} : kcex1[12:0];
+     else
+-        kcex = carry ? {3'd7, 4'd14, 6'd63} : (skcex1[13] ? 13'd0 : skcex1[12:0]);
++        kcex = carry ? {3'd7, 4'd14, 6'd63} : (kcex1[13] ? 13'd0 : kcex1[12:0]);
+ end
+ 
+ endmodule

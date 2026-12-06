@@ -1,0 +1,27 @@
+# jt51_reg: compare cur-req_I against constants instead of cur against six incremented copies of req_I.
+diff -ruN a/jt51_reg.v p08/jt51_reg.v
+--- a/jt51_reg.v	2026-11-16 01:33:04.028317600 +0000
++++ p08/jt51_reg.v	2026-11-16 01:48:19.939400200 +0000
+@@ -127,13 +127,15 @@
+ wire [4:0] req_VII = req_VI  + 5'd1;
+ 
+ 
+-wire    update_op_I     = cur == req_I;
+-wire    update_op_II    = cur == req_II;
+-wire    update_op_III   = cur == req_III;
+-// wire    update_op_IV    = cur == req_IV;
+-// wire    update_op_V     = cur == req_V;
+-wire    update_op_VI    = cur == req_VI;
+-wire    update_op_VII   = cur == req_VII;
++// cur == req_I + k  <=>  cur - req_I == k: one subtractor, then constant compares
++wire [4:0] req_dist     = cur - req_I;
++wire    update_op_I     = req_dist == 5'd0;
++wire    update_op_II    = req_dist == 5'd1;
++wire    update_op_III   = req_dist == 5'd2;
++// wire    update_op_IV    = req_dist == 5'd3;
++// wire    update_op_V     = req_dist == 5'd4;
++wire    update_op_VI    = req_dist == 5'd5;
++wire    update_op_VII   = req_dist == 5'd6;
+ 
+ wire up_dt1_op  = up_dt1    & update_op_II; // DT1, MUL
+ wire up_mul_op  = up_dt1    & update_op_VI; // DT1, MUL

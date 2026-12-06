@@ -1,0 +1,76 @@
+# Merge jt51_pg's per-case DT2/DT1 adders and the DT1 add/subtract pair into single adders with muxed operands.
+diff -ruN a/jt51_pg.v p03/jt51_pg.v
+--- a/jt51_pg.v	2026-11-16 01:33:04.025799900 +0000
++++ p03/jt51_pg.v	2026-11-16 01:42:42.283529600 +0000
+@@ -146,20 +146,25 @@
+ parameter dt2_lim2 = 8'd11 + 8'd64;
+ parameter dt2_lim3 = 8'd31 + 8'd64;
+ 
+-    // I
+-always @(posedge clk) if(cen) begin : phase_calculation
++reg [13:0] dt2_offset_I;
++
++always @(*) begin : dt2_offset
+     case ( dt2_I )
+-        2'd0: keycode_II <=  { 1'b0, keycode_I } +
++        2'd0: dt2_offset_I = (keycode_I[7:6]==2'd3 ? 14'd64:14'd0);
++        2'd1: dt2_offset_I = 14'd512 +
+             (keycode_I[7:6]==2'd3 ? 14'd64:14'd0);
+-        2'd1: keycode_II <= { 1'b0, keycode_I } + 14'd512 +
+-            (keycode_I[7:6]==2'd3 ? 14'd64:14'd0);
+-        2'd2: keycode_II <= { 1'b0, keycode_I } + 14'd628 +
++        2'd2: dt2_offset_I = 14'd628 +
+             (keycode_I[7:0]>dt2_lim2 ? 14'd64:14'd0);
+-        2'd3: keycode_II <= { 1'b0, keycode_I } + 14'd800 +
++        2'd3: dt2_offset_I = 14'd800 +
+             (keycode_I[7:0]>dt2_lim3  ? 14'd64:14'd0);
+     endcase
+ end
+ 
++    // I
++always @(posedge clk) if(cen) begin : phase_calculation
++    keycode_II <= { 1'b0, keycode_I } + dt2_offset_I;
++end
++
+     // II
+ always @(posedge clk) if(cen) begin
+     phinc_addr_III  <= keycode_II[9:0];
+@@ -167,12 +172,10 @@
+     keycode_III <=  keycode_II[12:8];
+         // Using bits 13:9 fixes Double Dragon issue #14
+         // but notes get too long in Jackal
+-    case( dt1_II[1:0] )
+-        2'd1:   dt1_kf_III  <=  keycode_II[13:8]    - (6'b1<<2);
+-        2'd2:   dt1_kf_III  <=  keycode_II[13:8]    + (6'b1<<2);
+-        2'd3:   dt1_kf_III  <=  keycode_II[13:8]    + (6'b1<<3);
+-        default:dt1_kf_III  <=  keycode_II[13:8];
+-    endcase
++    dt1_kf_III  <=  keycode_II[13:8] + (   // -4, +4, +8 or 0 through one adder
++        dt1_II[1:0]==2'd1 ? 6'd60 :
++        dt1_II[1:0]==2'd2 ? 6'd4  :
++        dt1_II[1:0]==2'd3 ? 6'd8  : 6'd0 );
+     dt1_III   <= dt1_II;
+ end
+ 
+@@ -206,15 +209,13 @@
+ end
+ 
+     // V APPLY_DT1
++wire dt1_sub_V = dt1_V[2] && dt1_V[1:0]!=2'd0;
++
+ always @(posedge clk) if(cen) begin
+-    if( dt1_V[1:0]==2'd0 )
+-        phase_base_VI   <=  {2'b0, phase_base_V};
+-    else begin
+-        if( !dt1_V[2] )
+-            phase_base_VI   <= {2'b0, phase_base_V} + { 15'd0, dt1_offset_V };
+-        else
+-            phase_base_VI   <= {2'b0, phase_base_V} - { 15'd0, dt1_offset_V };
+-    end
++    // dt1_V[1:0]==0: no offset; dt1_V[2]: subtract (add the inverted offset plus one)
++    phase_base_VI <= {2'b0, phase_base_V}
++        + ( { 15'd0, dt1_V[1:0]==2'd0 ? 5'd0 : dt1_offset_V } ^ {20{dt1_sub_V}} )
++        + { 19'd0, dt1_sub_V };
+ end
+ 
+     // VI APPLY_MUL

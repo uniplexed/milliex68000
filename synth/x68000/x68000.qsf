@@ -1,0 +1,4 @@
+source ../x68000_core.qsf
+
+# Clocks and timing constraints (Task 10)
+set_global_assignment -name SDC_FILE pocket.sdc

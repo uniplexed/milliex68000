@@ -1,0 +1,161 @@
+{
+    "data": {
+        "magic": "APF_VER_1",
+        "data_slots": [
+            {
+                "name": "Game",
+                "id": 15,
+                "required": false,
+                "parameters": "0x113",
+                "extensions": [
+                    "json"
+                ]
+            },
+            {
+                "name": "Boot ROM",
+                "id": 0,
+                "required": true,
+                "parameters": "0x000",
+                "deferload": true,
+                "filename": "boot.rom",
+                "extensions": [
+                    "rom"
+                ],
+                "size_maximum": "0x100000"
+            },
+            {
+                "name": "FDD0",
+                "id": 1,
+                "required": false,
+                "parameters": "0x001",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "FDD1",
+                "id": 2,
+                "required": false,
+                "parameters": "0x001",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "Disk 3",
+                "id": 9,
+                "required": false,
+                "parameters": "0x000",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "Disk 4",
+                "id": 10,
+                "required": false,
+                "parameters": "0x000",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "Disk 5",
+                "id": 11,
+                "required": false,
+                "parameters": "0x000",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "Disk 6",
+                "id": 12,
+                "required": false,
+                "parameters": "0x000",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "Disk 7",
+                "id": 13,
+                "required": false,
+                "parameters": "0x000",
+                "deferload": true,
+                "extensions": [
+                    "d88",
+                    "xdf",
+                    "dim",
+                    "hdm"
+                ],
+                "size_maximum": "0x200000"
+            },
+            {
+                "name": "SASI HD",
+                "id": 3,
+                "required": false,
+                "parameters": "0x001",
+                "deferload": true,
+                "extensions": [
+                    "hdf"
+                ],
+                "size_maximum": "0xFFFFFE00"
+            },
+            {
+                "name": "SxSI HD",
+                "id": 4,
+                "required": false,
+                "parameters": "0x001",
+                "deferload": true,
+                "extensions": [
+                    "hds"
+                ],
+                "size_maximum": "0xFFFFFE00"
+            },
+            {
+                "name": "SRAM",
+                "id": 5,
+                "required": false,
+                "parameters": "0x000",
+                "nonvolatile": true,
+                "filename": "sram.sav",
+                "extensions": [
+                    "sav"
+                ],
+                "size_maximum": "0x4000",
+                "address": "0x20000000"
+            }
+        ]
+    }
+}

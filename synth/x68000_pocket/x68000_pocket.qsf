@@ -1,0 +1,112 @@
+# Measurement project: X68000_MiSTer `emu` as-is on the Analogue Pocket FPGA.
+# Not a core. Wide MiSTer framework buses are virtual pins; clock and SDRAM pins are real, unplaced.
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CEBA4F23C8
+set_global_assignment -name TOP_LEVEL_ENTITY emu
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name OPTIMIZATION_MODE "AGGRESSIVE PERFORMANCE"
+set_global_assignment -name SEARCH_PATH .
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer/rtl
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer/rtl/diskemu
+set_global_assignment -name SEARCH_PATH ../../upstream/X68000_MiSTer/sys
+source files.tcl
+set_global_assignment -name SDC_FILE x68000_pocket.sdc
+set_instance_assignment -name VIRTUAL_PIN ON -to HPS_BUS*
+set_instance_assignment -name VIRTUAL_PIN ON -to VIDEO_AR*
+set_instance_assignment -name VIRTUAL_PIN ON -to VGA_*
+set_instance_assignment -name VIRTUAL_PIN ON -to HDMI_*
+set_instance_assignment -name VIRTUAL_PIN ON -to FB_*
+set_instance_assignment -name VIRTUAL_PIN ON -to LED_*
+set_instance_assignment -name VIRTUAL_PIN ON -to BUTTONS*
+set_instance_assignment -name VIRTUAL_PIN ON -to AUDIO_*
+set_instance_assignment -name VIRTUAL_PIN ON -to ADC_BUS*
+set_instance_assignment -name VIRTUAL_PIN ON -to SD_*
+set_instance_assignment -name VIRTUAL_PIN ON -to DDRAM_*
+set_instance_assignment -name VIRTUAL_PIN ON -to UART_*
+set_instance_assignment -name VIRTUAL_PIN ON -to USER_*
+set_instance_assignment -name VIRTUAL_PIN ON -to OSD_STATUS
+set_instance_assignment -name VIRTUAL_PIN ON -to CE_PIXEL
+set_instance_assignment -name VIRTUAL_PIN ON -to CLK_VIDEO
+set_instance_assignment -name VIRTUAL_PIN ON -to CLK_AUDIO
+set_instance_assignment -name VIRTUAL_PIN ON -to RESET
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/FX68K/fx68k.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/cycV/cycv.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/DMAC/dmac.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/GPALETTE/gpalette.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/LIB/lib.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/MFP/mfp.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/MFP/KBIF/ktble0_m.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/MFP/KBIF/ktbln_m.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/SCC/scc.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/rtc/rtc.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/sound/sound.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/sound/jt51/jt51.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/sound/IKAOPM/IKAOPM.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/SPRITE/sprite.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/USART/usart.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/VIDEO/video.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/memory/memory.qip
+set_global_assignment -name HEX_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sramdefault.hex
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/wrotecont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sramram.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sramcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sxsidrv_rom.vhd
+set_global_assignment -name MIF_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sxsidrv.mif
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sasidev.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/tracktable.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/sectram.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/mkgapsync.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/fecbuf.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/FDemu.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu/diskemu.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu_xdf/heademu.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu_xdf/fdc_calclba.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu_xdf/fdc_mister.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/diskemu_xdf/diskemu_misterFDC.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/FDC_sectinfo.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/FDC_timing.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/crctest.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/fmdem.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/fmmod.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/headseek.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/mfmdem.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/mfmmod.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/nrdet.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/dskchk.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/dskchk2d.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/FDtiming.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC/FDCs.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/FDC_xdf/seekcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/sasiif.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/PS2IF.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/pcmclk.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/contrast.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/contcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/X68mmapCV.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/INTcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/rastercopy.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/wrreg.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/bwlatch.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/pwrcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/IOcont.vhd
+set_global_assignment -name VHDL_FILE ../../upstream/X68000_MiSTer/rtl/X68K_top.vhd
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/rtl/memory/tvram_ddr.sv
+set_global_assignment -name VERILOG_FILE ../../upstream/X68000_MiSTer/rtl/xe1ap.v
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/X68000.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/hps_io.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/video_mixer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/video_freak.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/video_freezer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/gamma_corr.sv
+set_global_assignment -name VERILOG_FILE ../../upstream/X68000_MiSTer/sys/scandoubler.v
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/hq2x.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/math.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/video_cleaner.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../upstream/X68000_MiSTer/sys/mt32pi.sv
+set_global_assignment -name VERILOG_FILE ../../upstream/X68000_MiSTer/sys/arcade_video.v
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/rtl/pll.qip
+set_global_assignment -name QIP_FILE ../../upstream/X68000_MiSTer/sys/pll_cfg.qip

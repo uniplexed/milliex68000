@@ -1,0 +1,81 @@
+# Register the phinc ROM address inside the ROM (same latency as phinc_addr_III) so the 1024-entry table maps to one M10K instead of ~167 LUTs; bits 11:10 derived from the address.
+diff -ruN a/jt51_pg.v p01/jt51_pg.v
+--- a/jt51_pg.v	2026-11-16 01:33:04.025799900 +0000
++++ p01/jt51_pg.v	2026-11-16 01:58:50.011396300 +0000
+@@ -53,7 +53,6 @@
+ 
+ wire        [11:0]  phinc_III;
+ 
+-reg [ 9:0]  phinc_addr_III;
+ 
+ reg [13:0]  keycode_II;
+ reg [5:0]   dt1_kf_III;
+@@ -71,8 +70,9 @@
+ `endif
+ 
+ jt51_phinc_rom u_phinctable(
+-    // .clk     ( clk        ),
+-    .keycode( phinc_addr_III[9:0]  ),
++    .clk    ( clk        ),
++    .cen    ( cen        ),
++    .keycode( keycode_II[9:0] ),   // registered in the ROM: same timing as phinc_addr_III
+     .phinc  ( phinc_III    )
+ );
+ 
+@@ -162,7 +162,6 @@
+ 
+     // II
+ always @(posedge clk) if(cen) begin
+-    phinc_addr_III  <= keycode_II[9:0];
+     octave_III  <= keycode_II[13:10];
+     keycode_III <=  keycode_II[12:8];
+         // Using bits 13:9 fixes Double Dragon issue #14
+diff -ruN a/jt51_phinc_rom.v p01/jt51_phinc_rom.v
+--- a/jt51_phinc_rom.v	2026-11-16 01:33:04.025799900 +0000
++++ p01/jt51_phinc_rom.v	2026-11-16 01:58:49.984717700 +0000
+@@ -20,12 +20,32 @@
+ 
+ 
+ module jt51_phinc_rom(
+-	// input				clk,
+-	input  		[9:0]	keycode,
+-	output reg	[11:0]	phinc
++	input				clk,
++	input				cen,
++	input  		[9:0]	keycode,	// registered here, so the table maps to block RAM
++	output  	[11:0]	phinc
+ );
+ 
+-always @(*) begin : read_lut	
++// Bits 11:10 are 2'b01 below entry 633 and 2'b10 from there on, so only
++// 10 bits per entry are stored and the table fits a single M10K
++reg [9:0] lut[0:1023];
++reg [9:0] lo;
++reg       hi;
++integer i;
++
++initial for( i=0; i<1024; i=i+1 ) lut[i] = read_lut(i);
++
++always @(posedge clk) if(cen) begin
++	lo <= lut[keycode];
++	hi <= keycode >= 10'd633;
++end
++
++assign phinc = { hi, ~hi, lo };
++
++function [9:0] read_lut;
++	input [9:0] keycode;
++	reg  [11:0] phinc;
++begin
+ 	case( keycode )   
+         10'd0:   phinc = { 12'd1299 }; // nota = 0, KF = 0
+         10'd1:   phinc = { 12'd1300 }; // nota = 0, KF = 1
+@@ -1052,6 +1072,8 @@
+         10'd1022:    phinc = { 12'd2590 }; // nota = 15, KF = 62
+         10'd1023:    phinc = { 12'd2593 }; // nota = 15, KF = 63
+     endcase
++    read_lut = phinc[9:0];
+ end
++endfunction
+ 
+ endmodule

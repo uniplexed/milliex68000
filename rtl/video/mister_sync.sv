@@ -51,6 +51,8 @@ module mister_sync #(parameter PRECOMPUTED_WINDOW = 0)
 	output logic        HRTC,   // Hblank out
 	output logic        VRTC_b,
 	output logic        HRTC_b,
+	output              VRTC_c, // POCKET: "Arcade fill" blanking: the window in the arcade mode, else the box
+	output              HRTC_c,
 	output              VIDEN,  // Video DE
 	output              HCOMP,  // Signals the start of a new line
 	output              VCOMP,  // Signals the start of a new frame
@@ -206,6 +208,11 @@ module mister_sync #(parameter PRECOMPUTED_WINDOW = 0)
 	wire [9:0] vbox_end   = PRECOMPUTED_WINDOW ? window_config[9:0] : vbox_start + vbox_height;
 
 	assign VIDEN = ~(VRTC || HRTC);
+	// POCKET: the arcade titles' mode (Street Fighter II', Final Fight): 15 kHz, 512 dots, not interlaced, with a window
+	// of 384 x 224. It fills the Pocket's 384 x 224 slot.
+	wire arcade = ~hfreq && VMODE == 2'b00 && HMODE == 2'b01 && hactive_width == 8'd48 && vactive_height == 10'd224;
+	assign HRTC_c = arcade ? HRTC : HRTC_b;
+	assign VRTC_c = arcade ? VRTC : VRTC_b;
 	// Video clock sources documented in the X68000 hardware:
 	//   38.863632 MHz
 	//   69.5519 MHz

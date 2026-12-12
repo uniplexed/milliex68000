@@ -27,8 +27,8 @@
                 "mirror": 0
             },
             {
-                "width": 768,
-                "height": 256,
+                "width": 384,
+                "height": 224,
                 "aspect_w": 4,
                 "aspect_h": 3,
                 "rotation": 0,

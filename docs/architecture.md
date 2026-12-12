@@ -7,8 +7,14 @@ palette, the MFP, the SCC, the I/O and interrupt controllers, the ADPCM, the Cyb
 This project adds the layer that puts that machine on the Pocket, and replaces a few upstream blocks with smaller ones
 that the X68000's software cannot tell apart from the originals.
 
+![The parts of MillieX68000 and what passes between them](img/parts.svg)
+
+The Pocket reads the files and shows the menu; the loader turns each menu item into a register and passes disk sectors
+to the drives. The floppy controller, the hard disks and the disk change form the drives. The X68000 itself is
+upstream's machine, and its memories sit on the Pocket's chips, each with its own controller.
+
 The user manual is in [manual.md](manual.md). The fit numbers of every build are in [fit-log.md](fit-log.md), and the
-hardware tests in [pre-release-tests.md](pre-release-tests.md).
+hardware tests in [hw-tests.md](hw-tests.md).
 
 ## How it got here
 
@@ -39,7 +45,7 @@ because upstream disagrees with the chip's datasheet, the difference is listed i
 reason.
 
 The first integrated build needed 19,241 ALMs, still over the chip. The first build that fitted used 17,644. Release
-0.5.0 uses 15,446 ALMs, 84% of the chip, with timing met at the slowest speed grade. The first package for the Pocket was
+0.5.0 used 15,446 ALMs, and 0.5.1 uses 15,651, 85% of the chip, with timing met at the slowest speed grade. The first package for the Pocket was
 built on 2026-11-22, Street Fighter II played on it the next day, and from there each fix was tested on the hardware
 before it went in.
 
@@ -58,6 +64,7 @@ the machine to it, in `rtl/pocket`, `rtl/mem` and `rtl/top`:
 | `x68_apf.sv` | Menu settings, reset and the real-time clock from the Pocket |
 | `x68_input.sv`, `x68_osk.sv` | Pads, the pad as a mouse, the on-screen keyboard, and the Dock's keyboard and mouse as the X68000's own |
 | `x68_video_out.sv`, `x68k_video_clock.sv` | Video to the Pocket's screen; the dot clock is reprogrammed for each X68000 screen mode |
+| `audio_resample.sv` | The 62.5 kHz mix low-passed to 48 kHz |
 | `audio_i2s.sv` | Sound to the Pocket |
 | `x68_pocket_mem.sv` and the controllers in `rtl/mem` | The machine's memory on the Pocket's two PSRAMs and its SDRAM |
 

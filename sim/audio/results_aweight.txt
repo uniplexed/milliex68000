@@ -1,0 +1,24 @@
+A-weighted
+SNR = in-band signal / in-band folded images, 20 Hz - 20 kHz
+       tone 440 Hz: hold   38.3 dB  linear   84.2 dB  poly24x64   77.1 dB  poly16x96   95.8 dB  poly24x96  102.3 dB  poly32x96  107.5 dB  rtl   92.8 dB
+      tone 1000 Hz: hold   35.2 dB  linear   74.0 dB  poly24x64   74.1 dB  poly16x96   93.3 dB  poly24x96  100.8 dB  poly32x96  107.9 dB  rtl   94.1 dB
+      tone 2000 Hz: hold   30.4 dB  linear   62.9 dB  poly24x64   69.1 dB  poly16x96   92.3 dB  poly24x96  105.2 dB  poly32x96  119.5 dB  rtl   96.3 dB
+      tone 5000 Hz: hold   21.6 dB  linear   45.4 dB  poly24x64   60.3 dB  poly16x96   92.4 dB  poly24x96  126.7 dB  poly32x96  110.2 dB  rtl   96.1 dB
+      tone 8000 Hz: hold   13.9 dB  linear   32.3 dB  poly24x64  103.4 dB  poly16x96   91.0 dB  poly24x96  103.6 dB  poly32x96  104.7 dB  rtl   92.7 dB
+     tone 12000 Hz: hold    6.0 dB  linear   19.7 dB  poly24x64   43.6 dB  poly16x96   65.7 dB  poly24x96  104.9 dB  poly32x96   98.9 dB  rtl   88.6 dB
+     tone 16000 Hz: hold    0.2 dB  linear   10.8 dB  poly24x64   54.0 dB  poly16x96   32.4 dB  poly24x96   53.9 dB  poly32x96   90.5 dB  rtl   84.8 dB
+        bubble.wav: hold   26.4 dB  linear   43.4 dB  poly24x64   63.0 dB  poly16x96   63.6 dB  poly24x96   69.3 dB  poly32x96   73.0 dB  rtl   76.1 dB
+       chasehq.wav: hold   28.2 dB  linear   43.2 dB  poly24x64   63.5 dB  poly16x96   60.8 dB  poly24x96   66.8 dB  poly32x96   70.8 dB  rtl   80.2 dB
+        cotton.wav: hold   15.3 dB  linear   24.4 dB  poly24x64   48.0 dB  poly16x96   43.2 dB  poly24x96   48.7 dB  poly32x96   52.6 dB  rtl   74.4 dB
+       dracula.wav: hold   24.6 dB  linear   34.8 dB  poly24x64   58.4 dB  poly16x96   53.9 dB  poly24x96   59.4 dB  poly32x96   63.2 dB  rtl   76.0 dB
+        ffight.wav: hold   24.1 dB  linear   38.0 dB  poly24x64   59.6 dB  poly16x96   56.9 dB  poly24x96   62.8 dB  poly32x96   66.8 dB  rtl   77.6 dB
+       gradius.wav: hold   19.3 dB  linear   30.1 dB  poly24x64   51.1 dB  poly16x96   46.5 dB  poly24x96   52.2 dB  poly32x96   56.1 dB  rtl   78.5 dB
+      gradius2.wav: hold   19.2 dB  linear   30.4 dB  poly24x64   50.4 dB  poly16x96   46.5 dB  poly24x96   51.3 dB  poly32x96   54.7 dB  rtl   77.4 dB
+     heavynova.wav: hold   25.8 dB  linear   41.6 dB  poly24x64   62.2 dB  poly16x96   61.2 dB  poly24x96   66.5 dB  poly32x96   70.2 dB  rtl   83.0 dB
+      parodius.wav: hold   23.3 dB  linear   35.3 dB  poly24x64   57.2 dB  poly16x96   53.3 dB  poly24x96   58.7 dB  poly32x96   62.4 dB  rtl   74.9 dB
+         rtype.wav: hold   12.9 dB  linear   22.0 dB  poly24x64   45.3 dB  poly16x96   40.5 dB  poly24x96   46.1 dB  poly32x96   49.9 dB  rtl   78.8 dB
+            ys.wav: hold   21.5 dB  linear   31.6 dB  poly24x64   55.2 dB  poly16x96   50.7 dB  poly24x96   56.3 dB  poly32x96   60.2 dB  rtl   73.0 dB
+droop at  5000 Hz vs plain hold: linear -0.09 dB
+droop at 10000 Hz vs plain hold: linear -0.37 dB
+droop at 15000 Hz vs plain hold: linear -0.84 dB
+droop at 20000 Hz vs plain hold: linear -1.52 dB

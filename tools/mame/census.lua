@@ -48,12 +48,83 @@ function census_fdc(offset, data, mask)
     if (offset & 0xFFFFFF) == 0xE94003 then fh:write(string.format("F %d %02x\n", frame, data & 0xFF)) end
     return data
 end
+-- Joystick strobes (8255 port C: PC4 = port 1, PC5 = port 2), as in tools/mame/census.py's summary:
+--   J frame port n   the most strobe pulses (rising edges) seen in one frame on that port, logged each time it grows
+-- One pulse per read is a Mega Drive 3-button read; three or more per frame is the 6-button pad's sequence.
+local pc, pulses, maxp = {0, 0}, {0, 0}, {0, 0}
+local function strobe(port, v)
+    if v == 1 and pc[port] == 0 then pulses[port] = pulses[port] + 1 end
+    pc[port] = v
+end
+function census_ppi(offset, data, mask)
+    local a = offset & 0xFFFFFF
+    local v = data & 0xFF
+    if a == 0xE9A004 or a == 0xE9A005 then
+        if mask & 0xFF ~= 0 then strobe(1, (v >> 4) & 1); strobe(2, (v >> 5) & 1) end
+    elseif (a == 0xE9A006 or a == 0xE9A007) and mask & 0xFF ~= 0 and v < 0x80 then
+        local bit = (v >> 1) & 7
+        if bit == 4 then strobe(1, v & 1) elseif bit == 5 then strobe(2, v & 1) end
+    end
+    return data
+end
+t4 = space:install_write_tap(0xE9A004, 0xE9A007, "census_ppi", census_ppi)
 t1 = space:install_write_tap(0xE80000, 0xE80483, "census_crtc", census_crtc)
 t2 = space:install_write_tap(0xE82400, 0xE827FF, "census_vc", census_vc)
 t3 = space:install_write_tap(0xE94000, 0xE94003, "census_fdc", census_fdc)
 
+-- Optional play-through (CENSUS_DISKS = every image of the set, ';'-separated, drive 0 and 1 already loaded):
+--   D frame drive name   a drive the game emptied got the set's next disk, as the core's automatic disk change does
+--                        (the first disk round the set from the last one put in that is in neither drive), after 5 s empty
+--                        (CENSUS_EMPTY frames; one second was too soon for Human68k in Street Fighter II')
+-- CENSUS_PRESS=1 presses, in turn, pad button A, Enter, pad button A and Space for 10 frames every 240 frames, to get
+-- past title screens and menus.
+local disks = {}
+for d in string.gmatch(os.getenv("CENSUS_DISKS") or "", "[^;]+") do disks[#disks + 1] = d end
+local drv, empty, lastin = {}, {0, 0}, 2
+local EMPTY = tonumber(os.getenv("CENSUS_EMPTY") or "300")
+for tag, image in pairs(mach.images) do
+    if tag:match(":upd72065:0:") then drv[1] = image elseif tag:match(":upd72065:1:") then drv[2] = image end
+end
+local function base(p) return (p or ""):match("[^/\\]+$") or "" end
+local function change_disks()
+    if #disks < 3 then return end
+    for d = 1, 2 do
+        if drv[d] and not drv[d].exists then empty[d] = empty[d] + 1 else empty[d] = 0 end
+        if empty[d] == EMPTY then
+            local other = drv[3 - d] and drv[3 - d].exists and base(drv[3 - d].filename) or ""
+            for k = 1, #disks do
+                local i = (lastin + k - 1) % #disks + 1
+                if base(disks[i]) ~= other then
+                    drv[d]:unload(); drv[d]:load(disks[i]); lastin = i
+                    fh:write(string.format("D %d %d %s\n", frame, d - 1, base(disks[i]))); break
+                end
+            end
+        end
+    end
+end
+local press = os.getenv("CENSUS_PRESS") == "1"
+local keys = {}
+if press then
+    local ports = mach.ioport.ports
+    local function field(port, name) return ports[port] and ports[port].fields[name] end
+    keys = {field(":joy1:townspad:PAD", "P1 A"), field(":keyboard:x68k:LINE3", "Enter"),
+            field(":joy1:townspad:PAD", "P1 A"), field(":keyboard:x68k:LINE6", "Space")}
+end
+local function press_keys()
+    local k = keys[(frame // 240) % #keys + 1]
+    if not k then return end
+    local t = frame % 240
+    if t == 120 then k:set_value(1) elseif t == 130 then k:set_value(0) end
+end
+
 function census_frame()
     frame = frame + 1
+    change_disks()
+    if press then press_keys() end
+    for p = 1, 2 do
+        if pulses[p] > maxp[p] then maxp[p] = pulses[p]; fh:write(string.format("J %d %d %d\n", frame, p, pulses[p])) end
+        pulses[p] = 0
+    end
     local ok, g = pcall(function() return string.format("%d %d %.2f", scr.width, scr.height, scr.refresh) end)
     if ok and g ~= geo then geo = g; fh:write(string.format("M %d %s\n", frame, g)) end
     if SNAPD and snaps[frame] then scr:snapshot(string.format("%s/f%05d.png", SNAPD, frame)) end

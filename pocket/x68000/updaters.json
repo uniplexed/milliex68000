@@ -1,4 +1,5 @@
 {
     "previous": [],
-    "declare_ai": ["Claude Code"]
+    "declare_ai": ["Claude Code"],
+    "plugins": ["https://github.com/uniplexed/milliex68000-games-plugin"]
 }

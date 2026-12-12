@@ -78,4 +78,21 @@ expect_fail mem_nosync env MEM_RTL=build/mut/mem_nosync python sim/mem/run.py n4
 mkdir -p build/mut/mem_ublb && cp rtl/mem/*.sv build/mut/mem_ublb/
 mutate rtl/mem/cram_burst.sv build/mut/mem_ublb "\{cram_ub_n, cram_lb_n\} <= we \? 2'b11 : 2'b00;" "{cram_ub_n, cram_lb_n} <= 2'b11;"
 expect_fail mem_ublb env MEM_RTL=build/mut/mem_ublb python sim/mem/run.py n40
+# "Arcade fill" (2026-12-09): the box sent in the arcade mode, and the window in every mode.
+for m in crop_box crop_win; do mkdir -p build/mut/$m && cp -r rtl/video build/mut/$m/video && cp -r rtl/pocket build/mut/$m/pocket; done
+mutate rtl/video/mister_sync.sv build/mut/crop_box/video "assign VRTC_c = arcade \? VRTC : VRTC_b;" "assign VRTC_c = VRTC_b;"
+mutate rtl/video/mister_sync.sv build/mut/crop_win/video "assign HRTC_c = arcade \? HRTC : HRTC_b;" "assign HRTC_c = HRTC;"
+for m in crop_box crop_win; do expect_fail $m env CROP_V="$(pwd)/build/mut/$m/video" CROP_P="$(pwd)/build/mut/$m/pocket" CROP_WORK="$(pwd)/build/mut/$m/work" sh sim/video/run_crop.sh; done
+# Turbo (2026-12-09): a pulse that never flips, no restart on a press, gating with the rate off, L read for R,
+# MegaDrive 3's C left out, Capcom 6 gated. (The vblank edge is x68000_pocket.sv's; the bench feeds its own tick.)
+T=rtl/pocket/x68_turbo.sv
+mutate $T build/mut/turbo_noflip "pulse <= ~pulse;" "pulse <= pulse;"
+mutate $T build/mut/turbo_norestart "if \(\|\(joy_i\[11:4\] & ~prev\)\) begin cnt <= 0; pulse <= 1'b1; end" "if (1'b0) begin end"
+mutate $T build/mut/turbo_offgates "r != 2'd0 && " ""
+mutate $T build/mut/turbo_lforr "set\[2\] \? joy_i\[11\] : joy_i\[10\]" "joy_i[10]"
+mutate $T build/mut/turbo_md3c "16'h0230" "16'h0030"
+mutate $T build/mut/turbo_cap6 "\(mode == 3'd5\)                 \? 16'h00C0 : 16'h0000" "(mode == 3'd5) ? 16'h00C0 : 16'h0030"
+for m in turbo_noflip turbo_norestart turbo_offgates turbo_lforr turbo_md3c turbo_cap6; do
+    expect_fail $m env ONLY=tb_turbo TURBO="$(pwd)/build/mut/$m/x68_turbo.sv" sh sim/pocket/run.sh
+done
 exit $bad

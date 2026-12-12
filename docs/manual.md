@@ -2,7 +2,7 @@
 
 [English](manual.md) | [Español](manual.es.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Italiano](manual.it.md) | [日本語](manual.ja.md)
 
-For MillieX68000 0.5.0 on the Analogue Pocket.
+For MillieX68000 0.5.1 on the Analogue Pocket.
 
 MillieX68000 is an FPGA core for the Analogue Pocket that runs the Sharp X68000 home computer. It is ported from the
 X68000 RTL of the MiSTer project, Puu-san's FPGA X68000, which recreates the computer's chips in the FPGA. It reads
@@ -24,7 +24,7 @@ is an openFPGA core. It comes with no ROM, no operating system and no disk image
 
 ## What you need
 
-Download `uniplexed.MillieX68000_0.5.0.zip` from [Releases](https://github.com/uniplexed/milliex68000/releases) and
+Download `uniplexed.MillieX68000_0.5.1.zip` from [Releases](https://github.com/uniplexed/milliex68000/releases) and
 unzip it to the root of the SD card, merging folders. The core goes to `Cores/uniplexed.MillieX68000/`. Then add your
 own files to `Assets/x68000/common/`:
 
@@ -50,24 +50,32 @@ Hard disk images can go in the same place. See [Hard disks](#hard-disks).
 ### From the game list
 
 The Pocket lists a game only when it has an instance file for it: a small JSON file that names the game's folder and its
-disks. `make_instances.py` writes one for each game folder. It comes as a separate file with each
-[release](https://github.com/uniplexed/milliex68000/releases), not inside the core's zip, and it needs Python 3. With the
-card in a computer, run:
+disks. Two tools write one for each game folder, by the same rules.
+
+With pupdate or Pocket Sync, add the MillieX68000 Games plugin,
+`https://github.com/uniplexed/milliex68000-games-plugin`, and run it with the card selected. It asks nothing, so
+pupdate's "Update All" runs it too. An entry whose disks are gone moves to `uniplexed-MillieX68000-hidden/` at the
+card's root, and comes back when they return.
+
+Without those apps, run `make_instances.py`. It comes as a separate file with each
+[release](https://github.com/uniplexed/milliex68000/releases), not inside the core's zip, and it needs Python 3 (on
+Windows the command may be `py`). With the card in a computer:
 
     python make_instances.py <card root>
 
-The files go to `Assets/x68000/uniplexed.MillieX68000/`,
-one per game folder, and the script says how many it wrote. For each game:
+The script never deletes an entry, so remove the JSON of a game you take off the card by hand.
+
+The files go to `Assets/x68000/uniplexed.MillieX68000/`, one per game folder. For each game:
 
 - the disks are taken in name order, so name them so that disk 1 sorts first;
-- the boot disk, the one with `HUMAN.SYS` on it, is moved to the front when the first disk by name is not a boot disk
-  and exactly one other disk is. This check does not look inside `.d88` images, which keep name order;
+- when the first disk by name is not a boot disk, one that is moves to the front. A boot disk has a boot sector and
+  `HUMAN.SYS` on it. Among several, the one with "system" in its name is taken, or else the first by name. This check
+  does not look inside `.d88` images, which keep name order;
 - up to seven disks go into the set. The first goes into drive 0 (FDD0), the second into drive 1 (FDD1), and the rest
-  wait for the [automatic disk change](#the-automatic-disk-change). For a game with more than seven disks the script
-  prints a notice: load the extra disks from the menu.
+  wait for the [automatic disk change](#the-automatic-disk-change). For a game with more than seven disks the plugin
+  and the script print a notice: load the extra disks from the menu.
 
-Run the script again after adding games. It rewrites files that changed and never deletes one, so remove the JSON of a
-game you take off the card by hand.
+Run the plugin or the script again after adding games.
 
 On the Pocket open openFPGA, then Computer, then X68000, and pick a game. The core loads `boot.rom` and the game's
 disks, and the X68000 boots from drive 0.
@@ -93,14 +101,16 @@ instead of switching the Pocket off mid-game. See [Saves](#saves).
 |---|---|
 | D-pad | Joystick |
 | A, B | Buttons 1 and 2 |
-| X, Y, L, R | Buttons 3 to 6, for the pad types that have them |
+| X, Y, L, R | Buttons 3 to 6, for the pad types that have them. With [Turbo](#turbo) on, L or R is the turbo key |
 | Start | RUN. Also the F1 key (F2 for player 2) |
 | Select | Shows or hides the on-screen keyboard |
 
 Some games, Parodius Da! among them, start with F1 instead of a joystick button, so Start sends it as well. Start sends
 F1 only while the on-screen keyboard is hidden and the pad mouse is off.
 
-A second controller, through the Dock, is player 2. [Joystick swap](#7-joystick-swap) exchanges the two players.
+The Pocket's Controls menu changes which of its buttons is which.
+
+A second controller, through the Dock, is player 2. [Keyboard / pad swap](#keyboard-pad-swap) can exchange the two players.
 
 ### The on-screen keyboard
 
@@ -127,105 +137,127 @@ while the pad mouse is on. Do the same three steps again to go back: the word JO
 
 ### Keyboard and mouse through the Dock
 
-With the Pocket in the Dock, a USB keyboard and a USB mouse work as the X68000's own. [Keyboard
-layout](#4-keyboard-layout) sets how the keys map. The keyboard, the mouse and a second pad through the Dock have not been tried on a Pocket yet.
+With the Pocket in the Dock, a USB keyboard and a USB mouse work as the X68000's own. [Keyboard / pad
+swap](#keyboard-pad-swap) sets how the keys map. The keyboard, the mouse and a second pad through the Dock have not been tried on a Pocket yet.
 
 ## The menu
 
 With a game running, open the Pocket's menu and go to Core Settings. Core Settings has entries to load a file into
-FDD0, FDD1, SASI HD and SxSI HD, and the core's items in the order below.
+FDD0, FDD1, SASI HD and SxSI HD, and the core's items, in four groups, numbered as in the picture. On the Pocket they
+form one plain list, without the group names.
 
-The Pocket remembers every item for the next time, except Disk / buttons, which is a list of actions. To go back to the
-defaults, use the Pocket's Reset all to default.
+![The core's menu, with each item's default](img/menu.svg)
 
-### 1. Reset
+The Pocket remembers every item for the next time, except Disk / buttons, which is a list of actions, and Floppy speed,
+which goes back to Turbo drives each time you open the core. To go back to the defaults, use the Pocket's Reset all to
+default.
 
-Restarts the X68000, as its reset button does. With a game from the list, the game's first two disks go back into the
-drives, so the game boots again from disk 1.
+### System
 
-### 2. Disk / buttons
+1. Reset. Restarts the X68000, as its reset button does. With a game from the list, the game's first two disks go back
+   into the drives, so the game boots again from disk 1.
 
-A list of actions. Pick one and it happens once; the item then shows (choose) again.
+2. Disk / buttons. A list of actions. Pick one and it happens once; the item then shows (choose) again.
 
-- NMI. Presses the X68000's NMI (interrupt) switch.
-- Power button. Presses the X68000's power switch. What happens next is up to the program running.
-- Eject FDD0, Eject FDD1. Takes the disk out of that drive. The automatic disk change does not fill a drive you
-  emptied this way.
-- Save FDD0 changes, Save FDD1 changes. These come from the MiSTer core and do nothing here: the core writes every
-  change to the image on the SD card by itself. See [Saves](#saves).
-- Inject SxSI driver. Writes the SxSI hard disk driver into the SRAM. See [Hard disks](#hard-disks).
+   - NMI. Presses the X68000's NMI (interrupt) switch.
+   - Power button. Presses the X68000's power switch. What happens next is up to the program running.
+   - Eject FDD0, Eject FDD1. Takes the disk out of that drive. The automatic disk change does not fill a drive you
+     emptied this way.
+   - Inject SxSI driver. Writes the SxSI hard disk driver into the SRAM. See [Hard disks](#hard-disks).
 
-### 3. CPU / video frequency
+3. CPU speed. Original (10 MHz), the default, runs the 68000 at the original's speed. Turbo (20 MHz) runs it twice as
+   fast. Both keep the X68000's own video timing. See [Speed](#speed).
 
-Normal, original, the default, runs the 68000 at 10 MHz as the original. Turbo, original runs it at about 20 MHz.
-Both keep the X68000's own video timing. See [Speed](#speed).
+4. Visible memory. Auto, the default, or 1MB to 12MB. The X68000 reads the size of its main memory from a setting kept
+   in the SRAM, which the SWITCH.X program changes. Auto leaves it to that setting. Any other value makes the X68000 see
+   that size instead, without changing the SRAM.
 
-### 4. Keyboard layout
+### Disks
 
-How the keys of a USB keyboard through the Dock map to the X68000's keyboard: MiSTer (the default), JP Func., JP Pos.,
-US Std or US Alt. These are the layouts of the MiSTer X68000 core, described in its keyboard layout sheet.
+5. Floppy speed. How fast the floppy drives work: Turbo drives, XDF/DIM turbo, D88 turbo or Real. Turbo drives is the
+   default, and the core starts with it every time: another setting lasts until you leave the core. See [Speed](#speed).
 
-### 5. Joy1 type
+<a id="disk-change-sxsi-boot"></a>
 
-The kind of controller the X68000 sees on joystick port 1:
+6. Disk change / SxSI boot. Two settings in one list:
 
-| Type | What it is |
-|---|---|
-| 2 Button | The standard X68000 joystick, the default |
-| 2 Turbo | The same, with extra buttons that repeat buttons 1 and 2 at faster rates |
-| MegaDrive 3 | A Mega Drive 3-button pad |
-| Magical 6 | The 6-button pad that came with Garou Densetsu 2 |
-| Capcom 6 | Capcom's 6-button pad, as sold with some Street Fighter II games |
-| Double-DPad | Two D-pads, for games such as Crazy Climber |
-| CyberStick | The CyberStick (XE-1AP) analog controller |
+   | Setting | Disk change | SxSI driver at start |
+   |---|---|---|
+   | Auto, the default | Automatic | No |
+   | Auto, SxSI boot | Automatic | Yes |
+   | Manual | By hand | No |
+   | Manual, SxSI boot | By hand | Yes |
 
-With 2 Turbo, X and R press button 1 over and over, about 7.5 and 15 times a second at 60 Hz, and Y and L do
-the same for button 2. The CyberStick reads the left analog stick of the first
-controller, so it needs a Dock controller with sticks; the Pocket itself has none.
+   The disk change is described in [Floppy disks](#floppy-disks), the SxSI driver in [Hard disks](#hard-disks).
 
-Many games need the controller type set in their own configuration menu as well.
+### Video
 
-### 6. Joy2 type
+7. Video mode. Arcade fill, the default, shows every X68000 screen mode. In the 384 x 224 mode of arcade conversions
+   such as Street Fighter II' and Final Fight it sends only the game's picture, which then fills the screen. Native sends
+   the whole screen area in every mode, with the black border around those games. A mode with more frames a second than
+   the Pocket's screen takes (above about 62) is slowed to about 62 frames a second so that it shows. Chase H.Q. and
+   Heavy Nova use such modes.
 
-The same for joystick port 2. 2 Button is the default.
+   Arcade fill, original Hz and Native, original Hz keep the X68000's own rate in every mode. The Pocket then shows a
+   black screen for those fast modes. Modes at or under 62 frames a second run the same with or without original Hz.
 
-### 7. Joystick swap
+   To make the picture larger, use the Pocket's own Display Modes.
 
-Yes exchanges players 1 and 2, with their types. No is the default.
+### Controls
 
-### 8. Floppy speed
+<a id="pad-types"></a>
 
-How fast the floppy drives work: Real, XDF/DIM turbo, D88 turbo or Turbo drives. Turbo drives is the default. See
-[Speed](#speed).
+8. Joy1 type. The kind of controller the X68000 sees on joystick port 1:
 
-### 9. Disk change / SxSI boot
+   | Type | What it is |
+   |---|---|
+   | 2 Button | The standard X68000 joystick, the default |
+   | MegaDrive 3 | A Mega Drive 3-button pad. Y is its C button |
+   | Magical 6 | The 6-button pad that came with Garou Densetsu 2 |
+   | Capcom 6 | Capcom's 6-button pad, as sold with some Street Fighter II games |
+   | Double-DPad | Two D-pads, for games such as Crazy Climber. A, B, X and Y are the second D-pad |
+   | CyberStick | The CyberStick (XE-1AP) analog controller |
 
-Two settings in one list:
+   The CyberStick reads the left analog stick of the first controller, so it needs a Dock controller with sticks; the
+   Pocket itself has none. Many games need the controller type set in their own configuration menu as well.
 
-| Setting | Disk change | SxSI driver at start |
-|---|---|---|
-| Auto, the default | Automatic | No |
-| Auto, SxSI boot | Automatic | Yes |
-| Manual | By hand | No |
-| Manual, SxSI boot | By hand | Yes |
+   Street Fighter II' Champion Edition is one. For its six attacks, set Joy1 type to Capcom 6. On the title screen press
+   A, choose OPTION and set JOY1 MODE to CPSF, not CPSF-MD. Left on NORMAL, the game uses buttons 1 and 2 only.
 
-The disk change is described in [Floppy disks](#floppy-disks), the SxSI driver in [Hard disks](#hard-disks).
+   Most games use the standard joystick. Running some 600 X68000 games in MAME found these that read the port in
+   another way. MAME ran them with a plain 2-button pad; the type below is the controller they look for.
 
-### 10. Video mode
+   | Game | Joy1 type |
+   |---|---|
+   | Street Fighter II' Champion Edition | Capcom 6, with JOY1 MODE on CPSF (above) |
+   | Super Street Fighter II | Capcom 6: it reads the port as Street Fighter II' does |
+   | Libble Rabble, Crazy Climber | Double-DPad |
+   | F-15 Strike Eagle II, Gunship, Group X, Knight Arms, Super Hang-On, Thunder Blade, Star Luster, Star Cruiser | CyberStick, probably: they read the port as an analog controller would |
 
-Native, the default, shows every X68000 screen mode. A mode with more frames a second than the Pocket's screen takes
-(above about 62) is slowed to about 62 frames a second so that it shows. Chase H.Q. and Heavy Nova use such modes.
+9. Joy2 type. The same for joystick port 2. 2 Button is the default.
 
-Native, original Hz keeps the X68000's own rate in every mode. The Pocket then shows a black screen for those fast
-modes. Modes at or under 62 frames a second look and run the same with either setting.
+<a id="turbo"></a>
 
-To make the picture larger, use the Pocket's own Display Modes.
+10. Turbo. Off, the default, or a turbo key, L or R, with a rate of 10, 15 or 30 presses a second. Hold the key and a
+    fire button, and the button repeats. Let go of the key and it is a plain button again, so held presses and charged
+    shots work as before. The key itself presses nothing.
 
-### 11. Visible memory
+    | Joy type | Buttons that repeat |
+    |---|---|
+    | 2 Button | A and B |
+    | MegaDrive 3 | A, B and Y (its C) |
+    | Double-DPad | Start and Select, its two buttons. On the first pad Select also shows the on-screen keyboard |
+    | Magical 6, Capcom 6, CyberStick | None: L and R are buttons of those pads |
 
-Auto, the default, or 1MB to 12MB. The X68000 reads the size of its main memory from a setting kept in the SRAM, which
-the SWITCH.X program changes. Auto leaves it to that setting. Any other value makes the X68000 see that size instead,
-without changing the SRAM.
+    The rate follows the game's own frames: it is exact at 60 frames a second, and a little slower in the X68000's 31
+    kHz modes, which run at about 55. Each player's pad has its own turbo.
+
+<a id="keyboard-pad-swap"></a>
+
+11. Keyboard / pad swap. Two settings in one list. The first is how the keys of a USB keyboard through the Dock map to
+    the X68000's keyboard: MiSTer (the default), JP Func., JP Pos., US Std or US Alt. These are the layouts of the MiSTer
+    X68000 core, described in its keyboard layout sheet. The options that start with Swap also exchange players 1 and 2,
+    with their types.
 
 ## Floppy disks
 
@@ -294,7 +326,7 @@ size.
 ### SxSI
 
 An SxSI disk needs the SxSI driver, a small program the core writes into the SRAM. Inject SxSI driver, in Disk /
-buttons, writes it once. The SxSI boot choices of [Disk change / SxSI boot](#9-disk-change--sxsi-boot) write it each
+buttons, writes it once. The SxSI boot choices of [Disk change / SxSI boot](#disk-change-sxsi-boot) write it each
 time the core starts. The driver stays in the SRAM and goes into `sram.sav` at Quit with the rest of the SRAM.
 
 SxSI hard disks have not been tested on a Pocket yet.
@@ -316,9 +348,9 @@ made on MiSTer.
 
 ## Speed
 
-### CPU / video frequency
+### CPU speed
 
-The X68000's 68000 runs at 10 MHz. Turbo, original runs it at about 20 MHz. A faster processor gets more work done in
+The X68000's 68000 runs at 10 MHz. Turbo (20 MHz) runs it twice as fast. A faster processor gets more work done in
 each frame, so a game that slows down in busy scenes slows down less. The video timing stays the X68000's own with both
 choices.
 
@@ -326,10 +358,10 @@ choices.
 
 | Setting | `.xdf`, `.dim`, `.hdm` | `.d88` |
 |---|---|---|
-| Real | The real drive's head moves and data rate | The real drive's rotation, 360 rpm |
+| Turbo drives, the default | Fast | Twice the real speed |
 | XDF/DIM turbo | Fast | The real drive's rotation |
 | D88 turbo | The real drive's head moves and data rate | Twice the real speed |
-| Turbo drives, the default | Fast | Twice the real speed |
+| Real | The real drive's head moves and data rate | The real drive's rotation, 360 rpm |
 
 Fast means no waits at all: the data arrives as soon as the program asks. At Real a `.xdf` or `.dim` image still does
 not wait for the disk to turn, which a real drive does.
@@ -349,6 +381,8 @@ From the game list that is already so.
 
 Parodius Da! does not start with a joystick button. It starts with F1, which the Start button sends.
 
+Phalanx confirms its menu with button 2 (B), not with button 1.
+
 After Burner takes no digital joystick. Use the pad as a mouse, or a CyberStick.
 
 Street Fighter II' Champion Edition and A-Jax ask for their third disk in drive 0. With Disk change on Manual, load it
@@ -359,23 +393,22 @@ drive 1 at once may say the drive is not ready, then read it on the next try.
 
 The X68000 restarts when you load a SASI hard disk image. The restart is how it sees the new disk.
 
-With Video mode on Native, original Hz, Chase H.Q. and Heavy Nova show a black screen after their title text. Their
-screen modes are faster than the Pocket's screen. Native, the default, shows them.
+With Video mode on either of the original Hz settings, Chase H.Q. and Heavy Nova show a black screen after their title
+text. Their screen modes are faster than the Pocket's screen. Arcade fill, the default, and Native show them.
 
 ## When something goes wrong
 
 | What you see | What to check |
 |---|---|
-| The game is not in the list | The game's folder is inside `Assets/x68000/common/`, and `make_instances.py` was run after it was put there |
+| The game is not in the list | The game's folder is inside `Assets/x68000/common/`, and the plugin or `make_instances.py` was run after it was put there |
 | The Pocket says a file is missing | `boot.rom` is in `Assets/x68000/common/`, with that name |
-| The game boots the wrong disk | The boot disk comes first in name order. Rename the files so that disk 1 sorts first, and run `make_instances.py` again |
+| The game boots the wrong disk | The boot disk comes first in name order. Rename the files so that disk 1 sorts first, and run the plugin or `make_instances.py` again |
 | The core started with no game, a disk is in FDD0, and nothing happens | Choose Reset |
 | The game waits for a disk that never comes | Disk change is on Auto, and the game was started from the list. A game of more than seven disks needs its extra disks loaded by hand. On Manual, load the disk the game asks for into the drive it reads |
-| A fast game shows a black screen | Video mode is on Native |
+| A fast game shows a black screen | Video mode is on Arcade fill or Native, not on an original Hz setting |
 | The hard disk has no drive letter | HD_MAX is set with `SWITCH.X`, and the core was left with Quit after setting it |
 | A setting kept in the SRAM is gone | The core was left without Quit. See [Saves](#saves) |
 | A D88 game takes a very long time to start | Floppy speed is on Turbo drives or D88 turbo |
-| Detana!! TwinBee leaves part of its loading logo at the bottom right of the screen | A known fault of the core, not yet fixed |
 
 For anything else, open an issue at [github.com/uniplexed/milliex68000](https://github.com/uniplexed/milliex68000/issues)
 and say which version, game, disk files and settings.

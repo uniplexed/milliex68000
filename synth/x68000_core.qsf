@@ -181,9 +181,11 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_apf.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_media.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_disk_swap.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_input.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_turbo.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_osk.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/x68_video_out.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/audio_i2s.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/audio_resample.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../../rtl/pocket/pll_cfg_min.sv
 
 # The Pocket top level: core_top (instantiated by apf_top) and the X68000 around X68K_top (upstream X68000.sv).

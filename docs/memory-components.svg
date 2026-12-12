@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 350" width="980" role="img">
+<title>The X68000&#x27;s parts and the Pocket memories they use</title>
+<desc>For each part of the machine, the memory chips of the Pocket it reads or writes.</desc>
+<style>
+svg{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.bg{fill:#fbfaf7}.t{font-size:14px;font-weight:600;fill:#24231f}.s{font-size:12px;fill:#62605a}
+.band{font-size:11.5px;font-weight:700;letter-spacing:.09em;fill:#62605a}
+.box{stroke:#c9c6bc;stroke-width:1}.a{stroke:#85837c;stroke-width:1.4;fill:none}.ah{fill:#85837c}
+.host{fill:#ececea}.cd{fill:#e3ecf8}.con{fill:#e3f1e5}.out{fill:#f7ead9}.mem{fill:#eee6f4}
+.dot{fill:#7a5c94}.grid{stroke:#e2dfd6;stroke-width:1}
+@media (prefers-color-scheme:dark){
+.bg{fill:#1c1b19}.t{fill:#ecebe6}.s,.band{fill:#a3a19a}.box{stroke:#4a4944}.a{stroke:#8f8d86}.ah{fill:#8f8d86}
+.host{fill:#2c2c2a}.cd{fill:#22303f}.con{fill:#22362a}.out{fill:#3c3020}.mem{fill:#33283a}
+.dot{fill:#c3a6dc}.grid{stroke:#34332f}
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="bg" width="980" height="350"/>
+<text class="t" x="436" y="30" text-anchor="middle">PSRAM 0</text>
+<text class="t" x="587" y="30" text-anchor="middle">SDRAM</text>
+<text class="t" x="739" y="30" text-anchor="middle">PSRAM 1</text>
+<text class="t" x="890" y="30" text-anchor="middle">Inside the FPGA</text>
+<line class="grid" x1="14" y1="77" x2="966" y2="77"/><text class="s" x="18" y="67" style="font-size:13px">68000</text>
+<circle class="dot" cx="436" cy="62" r="7"/>
+<circle class="dot" cx="587" cy="62" r="7"/>
+<circle class="dot" cx="739" cy="62" r="7"/>
+<circle class="dot" cx="890" cy="62" r="7"/>
+<line class="grid" x1="14" y1="109" x2="966" y2="109"/><text class="s" x="18" y="99" style="font-size:13px">DMA (disk and ADPCM transfers)</text>
+<circle class="dot" cx="436" cy="94" r="7"/>
+<circle class="dot" cx="587" cy="94" r="7"/>
+<circle class="dot" cx="739" cy="94" r="7"/>
+<circle class="dot" cx="890" cy="94" r="7"/>
+<line class="grid" x1="14" y1="141" x2="966" y2="141"/><text class="s" x="18" y="131" style="font-size:13px">Video: graphics layers</text>
+<circle class="dot" cx="587" cy="126" r="7"/>
+<line class="grid" x1="14" y1="173" x2="966" y2="173"/><text class="s" x="18" y="163" style="font-size:13px">Video: text layer and raster copy</text>
+<circle class="dot" cx="739" cy="158" r="7"/>
+<line class="grid" x1="14" y1="205" x2="966" y2="205"/><text class="s" x="18" y="195" style="font-size:13px">Video: sprites, background, palettes</text>
+<circle class="dot" cx="890" cy="190" r="7"/>
+<line class="grid" x1="14" y1="237" x2="966" y2="237"/><text class="s" x="18" y="227" style="font-size:13px">Floppy controller</text>
+<circle class="dot" cx="587" cy="222" r="7"/>
+<circle class="dot" cx="890" cy="222" r="7"/>
+<line class="grid" x1="14" y1="269" x2="966" y2="269"/><text class="s" x="18" y="259" style="font-size:13px">Sound (YM2151, ADPCM)</text>
+<circle class="dot" cx="890" cy="254" r="7"/>
+<line class="grid" x1="14" y1="301" x2="966" y2="301"/><text class="s" x="18" y="291" style="font-size:13px">Battery SRAM, kept as sram.sav</text>
+<circle class="dot" cx="890" cy="286" r="7"/>
+<line class="grid" x1="14" y1="333" x2="966" y2="333"/><text class="s" x="18" y="323" style="font-size:13px">Loader: boot.rom at start</text>
+<circle class="dot" cx="436" cy="318" r="7"/>
+</svg>

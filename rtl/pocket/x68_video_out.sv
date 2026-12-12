@@ -49,9 +49,10 @@ wire de = ~(hblank | vblank);
 wire vs_rise = vs & ~old_vs;
 wire hs_rise = hs & ~old_hs;
 
-// Slot: width class {256, 384, 512, 768} and 15/31 kHz, measured from the previous line and frame
+// Slot: width class {256, 384, 512, 768} and 15/31 kHz, measured from the previous line and frame. Slot 3 is the
+// arcade window of "Arcade fill" (384 x 224); a 768 wide 15 kHz picture, no documented mode, shares slot 7.
 wire [1:0] wcls = width > 10'd640 ? 2'd3 : width > 10'd448 ? 2'd2 : width > 10'd320 ? 2'd1 : 2'd0;
-wire [2:0] slot = {height > 10'd300, wcls};
+wire [2:0] slot = (width == 10'd384 && height == 10'd224) ? 3'd3 : {height > 10'd300 || wcls == 2'd3, wcls};
 
 wire [23:0] side = vs_rise ? {21'd0, f1 & lace, lace, 1'b0}
                  : (old_de & ~de) ? {8'd0, slot, 13'd0} : 24'd0;

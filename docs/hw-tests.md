@@ -1,8 +1,8 @@
-# Final tests before the final release
+# Hardware tests
 
-Open items that need the Pocket (or the SD card) and cannot be closed on the PC. Tick each one with the build it passed on.
+Every check made on the Pocket, with the build it passed on, and the ones still open. The newest release is near the end.
 
-## Game list from instance JSONs (added 2026-11-23, not yet tried on hardware)
+## Game list from instance JSONs (added 2026-11-23, passed on hardware by F50; again on F65, 2026-12-07)
 
 Changes: `pocket/x68000/data.json` has a first slot "Game" (id 15, parameters 0x113, extension json);
 `tools/make_instances.py` writes one instance JSON per game folder of `Assets/x68000/common`
@@ -142,6 +142,38 @@ with the keyboard shown or the pad mouse on).
       quitting the core, reopening, "Load SRAM" and Reset, `DIR C:` still lists it.)
 - [ ] Dock keyboard and mouse: pending (the owner has a Dock). Pass: keys typed on a USB keyboard reach Human68k's
       prompt, and a USB mouse moves the pointer in SimCity.
+
+## Audio resampler (F65, added 2026-12-07; first listen on the Pocket: sounds good, checks below still open)
+
+- [ ] Listen to Gradius II, R-Type and Cotton (among the worst measured) on F65 and on F64, same scene, headphones.
+      Pass: F65 has less harshness in high notes and percussion; no clicks, dropouts or change of volume, and left and
+      right stay where they were.
+- [ ] A game that plays ADPCM voices (Akumajou Dracula, Final Fight): voices sound as before or cleaner.
+
+## 0.5.1 on the Pocket (F67, 2026-12-09)
+
+- [x] Street Fighter II' with Video mode on Arcade fill: the picture fills the screen. Switching between Native and
+      Arcade fill during play leaves no stale rows. (Owner's report.)
+- [x] Street Fighter II' on 2 Button, and on Capcom 6 with JOY1 MODE on CPSF: the D-pad moves without attacking, and
+      Capcom 6 gives the six attacks. (Owner's report.)
+- [x] Phalanx, Chase H.Q. and the sound: as on 0.5.0. (Owner's report.)
+- [ ] Turbo Off: L and R do nothing in 2 Button; a held A is a held button.
+- [x] Turbo in 2 Button, R at 15 per second, in Street Fighter II': holding A gives one attack, holding R and A repeats
+      it. (2026-12-12, owner's report. Phalanx and R-Type fire on their own while the button is held, so they do not
+      show the turbo.)
+- [ ] Turbo in 2 Button: the 10 and 30 options, one L option, and B.
+- [ ] Turbo with MegaDrive 3: A, B and Y repeat. With Capcom 6 in Street Fighter II' and a turbo option chosen: L and R
+      are attacks and nothing repeats. Double-DPad: Start repeats, Select opens the keyboard once, as before.
+- [ ] With the on-screen keyboard or the pad mouse on, R is the mouse's right button, no turbo.
+- [ ] Release package: the 11 items in the order of the manual's picture; "Swap, MiSTer" moves the pad to port 2 with
+      its turbo; Eject, NMI, Power and Inject SxSI driver still act from the shorter Disk / buttons list.
+- [ ] Debug package: Debug info second, Keyboard / pad swap not shown.
+- [x] Saved settings, updating from an earlier 0.5.1: the debug core kept CPU speed Turbo and Visible memory 4MB, and
+      Joy1 type went from Capcom 6 to its default, 2 Button. The release core kept its settings from one F68 package to
+      the next. (2026-12-12, owner's report.)
+- [x] Floppy speed: the core starts at Turbo drives and Street Fighter II' loads fast without touching the menu
+      (2026-12-12, owner's report). The first F68 package failed this the same day: the list's default was wrong, see
+      fit-log F68.
 
 ## Game results on F34 (2026-11-23)
 

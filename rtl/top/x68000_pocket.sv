@@ -288,38 +288,27 @@ assign joy_analog_b = {rj1[15:8] ^ 8'h80, rj1[7:0] ^ 8'h80};
 
 ////////////////////////////  Joysticks  //////////////////////////////////
 
-reg  [15:0] joy_in_0;
-reg  [15:0] joy_in_1;
+reg  [15:0] joy_sw_0;      // POCKET: the pads after the swap, before the turbo
+reg  [15:0] joy_sw_1;
+wire [15:0] joy_in_0;
+wire [15:0] joy_in_1;
 reg   [2:0] joy_mode_A;
 reg   [2:0] joy_mode_B;
 
 always @(posedge clk_sys) begin
-	joy_in_0   <= status[43] ? joystick_1    : joystick_0;
-	joy_in_1   <= status[43] ? joystick_0    : joystick_1;
+	joy_sw_0   <= status[43] ? joystick_1    : joystick_0;
+	joy_sw_1   <= status[43] ? joystick_0    : joystick_1;
 	joy_mode_A <= status[43] ? status[46:44] : status[39:37]; // Joy1 type follows physical joy0; swaps with Joy2 when swap active
 	joy_mode_B <= status[43] ? status[39:37] : status[46:44]; // Joy2 type follows physical joy1; swaps with Joy1 when swap active
 end
 
-reg [3:0] scan_counter = 0;
-reg [1:0] joyrept_0;
-reg [1:0] joyrept_1;
-
-always @(posedge clk_sys) begin
-	reg VBlank_ff;
-
-	// turbo-repeat based on VBLANK
-	VBlank_ff <= VBlank;
-	if ((VBlank_ff == 1'b0) && (VBlank == 1'b1)) begin
-		scan_counter <= scan_counter + 1'd1;
-
-		// repeat counters
-		joyrept_0[0] <= (joy_in_0[8] & scan_counter[2]) | (joy_in_0[11] & scan_counter[1]) | joy_in_0[4];
-		joyrept_0[1] <= (joy_in_0[9] & scan_counter[2]) | (joy_in_0[10] & scan_counter[1]) | joy_in_0[5];
-
-		joyrept_1[0] <= (joy_in_1[8] & scan_counter[2]) | (joy_in_1[11] & scan_counter[1]) | joy_in_1[4];
-		joyrept_1[1] <= (joy_in_1[9] & scan_counter[2]) | (joy_in_1[10] & scan_counter[1]) | joy_in_1[5];
-	end
-end
+// POCKET: the menu's "Turbo" (status[52:50]) replaces upstream's "2 Turbo" type, whose repeat counters are gone; type 1
+// answers as 2 Button. The pulse moves when the X68000's vertical blank ends.
+reg  [1:0] vb_s = 0;
+always @(posedge clk_sys) vb_s <= {vb_s[0], VBlank};
+wire       vb_end = vb_s[1] & ~vb_s[0];
+x68_turbo turbo_0 (.clk(clk_sys), .tick(vb_end), .set(status[52:50]), .mode(joy_mode_A), .joy_i(joy_sw_0), .joy_o(joy_in_0));
+x68_turbo turbo_1 (.clk(clk_sys), .tick(vb_end), .set(status[52:50]), .mode(joy_mode_B), .joy_i(joy_sw_1), .joy_o(joy_in_1));
 
 wire       strA_tristate;
 wire       strA;
@@ -330,12 +319,8 @@ wire       strB_tristate;
 reg  [5:0] joyB;
 
 always @(posedge clk_sys) begin
-	joyA <=   (joy_mode_A == 3'b000) ?		// default 2-button
+	joyA <=   ((joy_mode_A == 3'b000) || (joy_mode_A == 3'b001)) ?		// default 2-button (POCKET: 1 was 2 Turbo)
 				~{joy_in_0[5:4], (joy_in_0[0]|joy_in_0[6]), (joy_in_0[1]|joy_in_0[6]), (joy_in_0[2]|joy_in_0[7]), (joy_in_0[3]|joy_in_0[7])} :
-
-				// Turbo 2-button
-				 (joy_mode_A == 3'b001) ?
-				~{joyrept_0[1:0], (joy_in_0[0]|joy_in_0[6]), (joy_in_0[1]|joy_in_0[6]), (joy_in_0[2]|joy_in_0[7]), (joy_in_0[3]|joy_in_0[7])} :
 
 				// MegaDrive 3-button - strobe = low
 				 ((joy_mode_A == 3'b010) && (strA == 1'b0)) ?
@@ -371,12 +356,8 @@ always @(posedge clk_sys) begin
 
 				6'b111111;
 
-	joyB <=   ((joy_mode_B == 3'b000) || (joy_mode_B == 3'b110)) ?		// default 2-button or CyberStick (only support 1 CyberStick)
+	joyB <=   ((joy_mode_B == 3'b000) || (joy_mode_B == 3'b001) || (joy_mode_B == 3'b110)) ?		// default 2-button or CyberStick (only support 1 CyberStick; POCKET: 1 was 2 Turbo)
 				~{joy_in_1[5:4], (joy_in_1[0]|joy_in_1[6]), (joy_in_1[1]|joy_in_1[6]), (joy_in_1[2]|joy_in_1[7]), (joy_in_1[3]|joy_in_1[7])} :
-
-				// Turbo 2-button
-				 (joy_mode_B == 3'b001) ?
-				~{joyrept_1[1:0], (joy_in_1[0]|joy_in_1[6]), (joy_in_1[1]|joy_in_1[6]), (joy_in_1[2]|joy_in_1[7]), (joy_in_1[3]|joy_in_1[7])} :
 
 				// MegaDrive 3-button - strobe = low
 				 ((joy_mode_B == 3'b010) && (strB == 1'b0)) ?
@@ -814,8 +795,12 @@ x68_disk_swap swap (
 
 // POCKET: upstream's out_l/out_r added the MT32-pi's I2S (gone) on CLK_AUDIO; AUDIO_L = aud_l and AUDIO_R = aud_r
 // go to the Pocket's I2S (audio_i2s takes them on clk_sys, their domain), rst as pocket_layer_top.sv.
+// POCKET: the mix changes at 62.5 kHz and the DAC runs at 48 kHz: audio_resample low-passes between them.
+wire [15:0] res_l, res_r;
+audio_resample resample (
+	.clk(clk_sys), .ce(opm_ce[0]), .l(aud_l), .r(aud_r), .lrck(audio_lrck), .out_l(res_l), .out_r(res_r));
 audio_i2s audio (
-	.clk_74a(clk_74a), .clk_48m(clk_sys), .rst(~reset_n), .l(aud_l), .r(aud_r),
+	.clk_74a(clk_74a), .clk_48m(clk_sys), .rst(~reset_n), .l(res_l), .r(res_r),
 	.audio_mclk(audio_mclk), .audio_lrck(audio_lrck), .audio_dac(audio_dac));
 
 ////////////////////////////  VIDEO  ////////////////////////////////////

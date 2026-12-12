@@ -20,10 +20,8 @@
 //   audio_lrck   48 kHz, low = left, toggles every 32 SCLK
 //   audio_dac    changes on the falling SCLK edge; the MSB is one SCLK after the LRCK edge
 //
-// l and r are signed 16 bit samples in the clk_48m domain (the YM2610 mix, ~55.5 kHz, is simply
-// sampled at 48 kHz here, with no resampler or filter, as the Overdrive does). The levels are not
-// changed: the cart build takes snd_left / snd_right as they are, which are not halved as MiSTer's
-// AUDIO_L = snd_mix_l[16:1] is.
+// l and r are signed 16 bit samples in the clk_48m domain, taken as they are at each 48 kHz frame, with no filter
+// here: audio_resample.sv delivers them already at 48 kHz. Levels are not changed.
 module audio_i2s (
     input  wire        clk_74a,
     input  wire        clk_48m,

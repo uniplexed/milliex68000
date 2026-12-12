@@ -15,6 +15,9 @@ import subprocess
 import sys
 import zipfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from make_icon import icon_bytes  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 AUTHOR, PLATFORM = "uniplexed", "x68000"
 # PKG_NAME and PKG_RBF package another build as a core of its own (a bisection build next to the main one)
@@ -26,7 +29,7 @@ INTERACT_MAX = 11547     # bytes: the largest interact.json seen to load on a Po
 # Core Settings entries the Pocket shows with this core's 5 reloadable data slots (seen 2026-12-01; APF caps
 # interact + data menu entries at 20 combined): entries past this are silently dropped
 INTERACT_SHOWN = 11
-ALLOWED = {".json", ".rbf_r"}
+ALLOWED = {".json", ".rbf_r", ".bin"}
 
 
 def bit_reverse(data):
@@ -58,7 +61,10 @@ def members(version):
             # owner's choice: the floppies default to turbo (value 0); bits 16:15 = XDF/DIM waits, bit 17 = D88 real
             fdd = next(x for x in j["interact"]["variables"] if x["name"] == "Floppy speed")
             turbo = next(o for o in fdd["options"] if o["name"] == "Turbo drives")
-            assert fdd["defaultval"] == int(turbo["value"], 16) == 0, "the floppies must default to turbo"
+            assert fdd["options"][0] is turbo and int(turbo["value"], 16) == 0, "the floppies must default to turbo"
+            # a list's defaultval is the option's index, not its value (fit-log F68): keep the default first, at 0
+            for x in j["interact"]["variables"]:
+                assert x["type"] != "list" or x["defaultval"] == 0 == int(x["options"][0]["value"], 16), x["name"]
             if RELEASE:
                 v = j["interact"]["variables"]
                 j["interact"]["variables"] = [x for x in v if x["name"] != "Debug info"]
@@ -71,6 +77,7 @@ def members(version):
             assert len(data) <= INTERACT_MAX, f"interact.json is {len(data)} bytes, over {INTERACT_MAX}"
         json.loads(data)
         yield f"Cores/{core}/{p.name}", data.encode()
+    yield f"Cores/{core}/icon.bin", icon_bytes()
     yield f"Cores/{core}/bitstream.rbf_r", bit_reverse(RBF.read_bytes())
 
 
@@ -98,6 +105,8 @@ def main(argv):
         names = z.namelist()
     assert f"Cores/{AUTHOR}.{NAME}/bitstream.rbf_r" in names and f"Platforms/{PLATFORM}.json" in names
     assert not [x for x in names if x.startswith("Assets/")], "ROM or disk folder in the package"
+    # shared by every core of the platform: shipping one replaces theirs, on the card and in the openFPGA library
+    assert f"Platforms/_images/{PLATFORM}.bin" not in names, f"the {PLATFORM} image is not ours to replace"
     print(f"{out} {out.stat().st_size} bytes, {len(names)} files")
     if RELEASE:
         warn_upstream()

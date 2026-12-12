@@ -629,7 +629,7 @@ report_timing, slow 85C model: setup 13.707, hold 4.816.
   removal 0.388, min pulse 0.781. Debug 16,461 (seed 3; -98 on F47), slacks 0.682 / 0.102 / 7.583 / 0.346 / 0.781.
   M10K 147, DSP 9. The change's own cost is below the noise between fits and was not isolated.
 - Benches: `tb_input` failed first on the new cases, then passed; sim/pocket/run.sh PASS. Not yet run on hardware
-  (docs/pre-release-tests.md).
+  (docs/hw-tests.md).
 
 #### 2026-12-01, F49: D88 images load at the drive's pace on the Pocket's bridge
 
@@ -815,7 +815,7 @@ report_timing, slow 85C model: setup 13.707, hold 4.816.
 - Fit (F58): release 15,695 ALMs, Debug 16,598 (budget 16,600, 2 to spare), M10K 147; worst-case slack
   non-negative (release setup 0.682 / hold 0.068, Debug 0.682 / 0.012 ns). Packages in main checkout
   `build/f58_release.zip` and `build/f58_debug.zip`. Hardware (2026-12-05): both games play. The flickers (Chase H.Q. text line under the game, Heavy Nova top-left
-  line) are unchanged by F58, so not the stretch; cause open (pre-release-tests.md). F58 stays for fidelity.
+  line) are unchanged by F58, so not the stretch; cause open (hw-tests.md). F58 stays for fidelity.
 
 ## F59: Heavy Nova's short box held open to 256 lines in Native framing (2026-12-05)
 
@@ -891,9 +891,28 @@ report_timing, slow 85C model: setup 13.707, hold 4.816.
 - `rtl/video/rastercopy.vhd` replaces upstream's: a stop with a block in hand goes to `st_DRAIN` until its
   acknowledge, and a start in the clock of a stop is ignored. Bench `sim/rcpy` (random start/stop against a model of
   `tv_burst`'s request rule): upstream loses about 2,350 requests per seed; the patch loses none (4 seeds); two mutants
-  fail. See "Open: raster copy stopped mid-block" in `pre-release-tests.md`.
+  fail. See "Open: raster copy stopped mid-block" in `hw-tests.md`.
 - Fit: Debug 16,243 ALMs, setup +0.682 ns, hold +0.089 ns. Release: first seed 15,420 ALMs but hold -0.018 ns on a PLL
   divclk; seed retry closed it: 15,446 ALMs, setup +0.682 ns, hold +0.118 ns. Packages `build/f64_debug.zip`, `build/f64_release.zip`.
+
+## F65: 62.5 to 48 kHz audio resampler (2026-12-07)
+
+- `rtl/pocket/audio_resample.sv`: 32 taps x 96 phases between the machine's mix and `audio_i2s`, one DSP block.
+  Coefficients from `tools/gen_resample.py` (window evaluated at the sinc's continuous position).
+- Bench `sim/audio/test_resample.py`: bit-exact against its model, 32 seeds, 196,578 outputs and 196,514 transmitted
+  samples, 0 mismatches, 79,674 of the positions steered by the predictor; eight mutants fail.
+- Images folded into 0-20 kHz, A-weighted, 11 MAME recordings (`sim/audio/results_aweight.txt`, row `rtl`): 73 to
+  83 dB under the signal, against 13 to 28 dB for the sample-and-hold of F64. That row assumes the ideal phase sequence.
+- Using the measured position as it is does not give that sequence. The synchronised LRCK edge wobbles by a clock or
+  so, and near a phase boundary the phase flips (steps of 124, 125 and 126). With the positions logged by the bench,
+  one start offset of four did this and lost up to 40 dB (10 kHz tone 45.6 dB instead of 86.7, games 53 to 63 dB). The
+  RTL now predicts the position (last + 125/96) and moves one step only when the measurement is two or more away,
+  which gives the ideal figures again on both offsets measured.
+- The first version, with a separate rounding adder after the accumulator, crashed Quartus 25.1 synthesis
+  (`opt_op_add.cpp`, adder balancing). Starting the accumulator at one half removes that adder.
+- Fit, Debug / release (seed 2): 16,571 / 15,711 ALMs (F64: 16,243 / 15,446), 157 M10K, 10 DSP; setup +0.682 /
+  +0.682 ns, hold +0.100 / +0.083 ns. Debug is 29 ALMs under the 16,600 limit. Packages `build/f65_debug.zip`,
+  `build/f65_release.zip` (versioned 0.5.1). On the Pocket the same day the owner reported that it sounds good.
 
 ## Clocks (Task 10)
 
@@ -1171,3 +1190,64 @@ real drive, for a host that fast; nothing in fdu changes.
 
 - GVRAM CPU wait (sim/mem, 260 lines, SDRAM 10.34 ns, commit 7aa0ff6 + this change): n260 (10 MHz) max 21.90 us, mean 0.302 us; t260 (turbo 20 MHz) max 22.15 us, mean 0.420 us. No threshold; comparison with upstream is M2.
 - GVRAM CPU wait at the shipped SDRAM clock (sim/mem, SDRAM 10.360 ns = 96.525 MHz, Task 10): n260 max 19.70 us, mean 0.330 us; t260 max 22.75 us, mean 0.449 us; n40 19.70 / 0.367; t40 22.75 / 0.484; t80 22.75 / 0.479. All PASS, 0 data errors, 0 missed deadlines.
+
+## F66: joystick type "Auto" and "Arcade fill" (2026-12-09, built on F65, uncommitted)
+
+- `rtl/pocket/x68_pad_auto.sv`: "Auto" (default) answers as the Mega Drive 3-button pad while the port's strobe was
+  high within 63 frames, else as the 2-button joystick. Bench
+  `tb_pad_auto` (402,330 checks), seven mutants killed. MAME: SF2 raises the strobe, Phalanx never does.
+- "Arcade fill" (default "Video mode"): in the 15 kHz, 512-dot, non-interlaced mode with a 384 x 224 window,
+  `mister_sync` sends the window; scaler slot 3 is 384 x 224 instead of 768 x 256. Bench `sim/video/run_crop.sh` (11 modes), seven mutants killed;
+  `run_stretch.sh` still matches upstream.
+- Fit, Debug / release (seed 2): 16,556 / 15,628 ALMs (F65: 16,571 / 15,711), 157 M10K, 10 DSP; setup +0.682 /
+  +0.682 ns, hold +0.104 / 0.000 ns (release hold met with no margin, on general[1] divclk). fit_floor PASS.
+  check_map: 58 checks, 1 failure, `tv_burst` `cram_a[20]` stuck at GND, present since F62 at least (F62, F64 maps).
+- Packages `dist/uniplexed.MillieX68000_0.5.1.zip` and `...Debug_0.5.1.zip`; the 2026-12-07 0.5.1 packages are in
+  `build/dist-2026-12-07/`. Not yet on hardware.
+
+## F67: joystick type "Auto" withdrawn (2026-12-09, built on F66, uncommitted)
+
+- On the Pocket, Street Fighter II' with Auto fired attacks on Up and Down: the game reads the Mega Drive 6-button
+  sequence and the 3-button answer put the D-pad where it expects X, Y and Z. A MAME census with disk changes and button
+  presses (`tools/mame/census.py --play`, 613 of 651 titles ran) found 30 titles that drive the strobe, most for the
+  CyberStick, the Libble Rabble pad or the double D-pad. `x68_pad_auto.sv`, its bench and mutant are removed; 2 Button
+  is the default again and the manuals list the type those games want. "Arcade fill" stays.
+- Fit, Debug / release (seed 2): 16,548 / 15,768 ALMs, 157 M10K; setup +0.682 / +0.682 ns, hold +0.097 / +0.079 ns
+  (fast 0 C corner). The first Debug run hit Quartus's internal error in `opt_op_add.cpp` again; a rerun with no change
+  built. fit_floor PASS. check_map: 58 checks, the same 1 failure as F66 (`tv_burst` `cram_a[20]`). Mutants: all 20
+  caught.
+- Packages `dist/uniplexed.MillieX68000_0.5.1.zip` and `...Debug_0.5.1.zip`; the F66 ones are in `build/dist-f66/`.
+- Repackaged with the same bitstreams: "Floppy speed" is no longer persisted, so the core starts at Turbo drives every
+  time (a "Real" saved under 0.1.0 had slowed the owner's card). The first F67 packages are in `build/dist-f67a/`.
+
+## F68: joystick turbo and the grouped menu (2026-12-09, built on F67)
+
+- Deliberate difference from upstream: the "2 Turbo" joystick type and its free-running repeat counters
+  (`scan_counter`, `joyrept_0/1`) are removed. `rtl/pocket/x68_turbo.sv` takes their place, one per pad after the swap:
+  while the chosen key (L or R) is held, the fire buttons of the selected pad type pulse at 10, 15 or 30 per second
+  (3, 2 or 1 frames pressed, the same released), flipping at the end of VBlank and starting pressed on any new press.
+  It gates A and B on 2 Button, A, B and Y (C) on MegaDrive 3, and Start and Select, the two buttons, on Double-DPad.
+  Magical 6, Capcom 6 and CyberStick use L and R as buttons and pass through. The software sees the same thing a pad with a rapid-fire
+  switch would send. The old type 1 ("2 Turbo") now answers as 2 Button.
+- Menu: "Turbo" (status[52:50]) is one list, Off by default. Keyboard layout and Joystick swap merge into
+  "Keyboard / pad swap"; Joy1 and Joy2 type get new ids, so settings saved by 0.5.0 return to their defaults once.
+  "Save FDD changes" and the unused action bits 9, 10, 13 and 14 are dropped from `x68_apf.sv`.
+- Benches: `tb_turbo` checks both pads every clock against an independent model (2,546,682 checks) and measures the
+  rate of each option; `tb_apf` covers the new status map. Six turbo mutants are added to `sim/mutants.sh`.
+- Fit, Debug / release (seed 2): 16,536 / 15,651 ALMs, 157 M10K; setup +0.682 / +0.682 ns, hold +0.088 / +0.077 ns.
+  The two turbo units take about 8 ALMs each; removing the old counters and action bits paid for them (release
+  117 ALMs under F67). fit_floor PASS. check_map: 58 checks, the same 1 failure as F66 (`tv_burst` `cram_a[20]`).
+  Pocket benches PASS; mutants: all 26 caught.
+- Packages `dist/uniplexed.MillieX68000_0.5.1.zip` and `...Debug_0.5.1.zip`; the F67 ones are in `build/dist-f67b/`.
+- Repackaged 2026-12-12 with the same bitstreams: `updaters.json` names the games plugin. The first F68 packages are in
+  `build/dist-f68a/`.
+- Fault found on the Pocket (2026-12-12): the core started at "Real". A list's `defaultval` is the index of the option,
+  not its value: Analogue's sample has `defaultval` 2 on a list whose values are 0x0000 to 0x0300. "Floppy speed" had 0,
+  meant as the value of "Turbo drives", and the first option was "Real". So it started at "Real" whenever no choice
+  was restored, in every package since F52 and in the published 0.5.0. F67's explanation, a "Real" saved under 0.1.0, was
+  wrong, and not saving the item made the fault appear at every start.
+- Fix, menu only: "Turbo drives" is the first option and "Real" the last. `tools/package.py` now stops unless every
+  list's default is its first option, with value 0. Same bitstreams; the packages with the fault are in
+  `build/dist-f68b/`.
+- On the Pocket (2026-12-12, owner's report): the turbo repeats in Street Fighter II', the floppies start at Turbo
+  drives, and the saved CPU speed and Visible memory survive the update.

@@ -323,6 +323,8 @@ signal	VID_HRTCi	:std_logic;
 signal	VID_VRTC	:std_logic;
 signal	VID_HRTCb	:std_logic;
 signal	VID_VRTCb	:std_logic;
+signal	VID_HRTCc	:std_logic;	-- POCKET: "Arcade fill" blanking (mister_sync)
+signal	VID_VRTCc	:std_logic;
 signal	VID_RINT	:std_logic;
 signal	VID_VVIDEN	:std_logic;
 signal      vid_is_24khz    :std_logic;
@@ -1136,6 +1138,8 @@ port(
 	HRTC		:out std_logic;
 	VRTC_b		:out std_logic;
 	HRTC_b		:out std_logic;
+	VRTC_c		:out std_logic;
+	HRTC_c		:out std_logic;
 	VIDEN		:out std_logic;
 	
 	HCOMP		:out std_logic;
@@ -3011,6 +3015,8 @@ begin
 		HRTC        =>VID_HRTC,
 		VRTC_b      =>VID_VRTCb,
 		HRTC_b      =>VID_HRTCb,
+		VRTC_c      =>VID_VRTCc,
+		HRTC_c      =>VID_HRTCc,
 		VIDEN       =>vidEN,
 
 		HCOMP       =>HCOMP,
@@ -3076,8 +3082,8 @@ begin
                     pixel_sync_pipe(1 downto 0) <= vidHS & vidVS;
                 elsif scan_video_mode="01" then
                     pixel_sync_pipe(1 downto 0) <= VID_HRTCb & VID_VRTCb;
-                else
-                    pixel_sync_pipe(1 downto 0) <= VID_HRTC & VID_VRTC;
+                else	-- POCKET: "00" is "Arcade fill": the window in the arcade mode, the box otherwise
+                    pixel_sync_pipe(1 downto 0) <= VID_HRTCc & VID_VRTCc;
                 end if;
                 pVideoHS <= pixel_sync_pipe(4); pVideoVS <= pixel_sync_pipe(3);
                 pVideoEN <= pixel_sync_pipe(2);

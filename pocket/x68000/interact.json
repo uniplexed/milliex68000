@@ -11,6 +11,30 @@
                 "value": "0x1"
             },
             {
+                "name": "Debug info",
+                "id": 3,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000004",
+                "defaultval": 0,
+                "mask": "0xFFFFFCFF",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "Off"
+                    },
+                    {
+                        "value": "0x100",
+                        "name": "On"
+                    },
+                    {
+                        "value": "0x300",
+                        "name": "On, no G8 fix"
+                    }
+                ]
+            },
+            {
                 "name": "Disk / buttons",
                 "type": "list",
                 "enabled": true,
@@ -39,14 +63,6 @@
                         "name": "Eject FDD1"
                     },
                     {
-                        "value": "0x200",
-                        "name": "Save FDD0 changes"
-                    },
-                    {
-                        "value": "0x400",
-                        "name": "Save FDD1 changes"
-                    },
-                    {
                         "value": "0x80000000",
                         "name": "Inject SxSI driver"
                     }
@@ -54,31 +70,7 @@
                 "id": 2
             },
             {
-                "name": "Debug info",
-                "id": 3,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000004",
-                "defaultval": 0,
-                "mask": "0xFFFFFCFF",
-                "options": [
-                    {
-                        "value": "0x0",
-                        "name": "Off"
-                    },
-                    {
-                        "value": "0x100",
-                        "name": "On"
-                    },
-                    {
-                        "value": "0x300",
-                        "name": "On, no G8 fix"
-                    }
-                ]
-            },
-            {
-                "name": "CPU / video frequency",
+                "name": "CPU speed",
                 "type": "list",
                 "enabled": true,
                 "persist": true,
@@ -88,222 +80,14 @@
                 "options": [
                     {
                         "value": "0x0",
-                        "name": "Normal, original"
+                        "name": "Original (10 MHz)"
                     },
                     {
                         "value": "0x1",
-                        "name": "Turbo, original"
+                        "name": "Turbo (20 MHz)"
                     }
                 ],
                 "id": 4
-            },
-            {
-                "name": "Keyboard layout",
-                "id": 5,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000004",
-                "defaultval": 0,
-                "mask": "0xFFFFFFE3",
-                "options": [
-                    {
-                        "value": "0x0",
-                        "name": "MiSTer"
-                    },
-                    {
-                        "value": "0x4",
-                        "name": "JP Func."
-                    },
-                    {
-                        "value": "0x8",
-                        "name": "JP Pos."
-                    },
-                    {
-                        "value": "0xC",
-                        "name": "US Std"
-                    },
-                    {
-                        "value": "0x10",
-                        "name": "US Alt"
-                    }
-                ]
-            },
-            {
-                "name": "Joy1 type",
-                "id": 6,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000004",
-                "defaultval": 0,
-                "mask": "0xFFFFFF1F",
-                "options": [
-                    {
-                        "value": "0x0",
-                        "name": "2 Button"
-                    },
-                    {
-                        "value": "0x20",
-                        "name": "2 Turbo"
-                    },
-                    {
-                        "value": "0x40",
-                        "name": "MegaDrive 3"
-                    },
-                    {
-                        "value": "0x60",
-                        "name": "Magical 6"
-                    },
-                    {
-                        "value": "0x80",
-                        "name": "Capcom 6"
-                    },
-                    {
-                        "value": "0xA0",
-                        "name": "Double-DPad"
-                    },
-                    {
-                        "value": "0xC0",
-                        "name": "CyberStick"
-                    }
-                ]
-            },
-            {
-                "name": "Joy2 type",
-                "id": 7,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000004",
-                "defaultval": 0,
-                "mask": "0xFFFF8FFF",
-                "options": [
-                    {
-                        "value": "0x0",
-                        "name": "2 Button"
-                    },
-                    {
-                        "value": "0x1000",
-                        "name": "2 Turbo"
-                    },
-                    {
-                        "value": "0x2000",
-                        "name": "MegaDrive 3"
-                    },
-                    {
-                        "value": "0x3000",
-                        "name": "Magical 6"
-                    },
-                    {
-                        "value": "0x4000",
-                        "name": "Capcom 6"
-                    },
-                    {
-                        "value": "0x5000",
-                        "name": "Double-DPad"
-                    },
-                    {
-                        "value": "0x6000",
-                        "name": "CyberStick"
-                    }
-                ]
-            },
-            {
-                "name": "Joystick swap",
-                "id": 8,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000004",
-                "defaultval": 0,
-                "mask": "0xFFFFF7FF",
-                "options": [
-                    {
-                        "value": "0x0",
-                        "name": "No"
-                    },
-                    {
-                        "value": "0x800",
-                        "name": "Yes"
-                    }
-                ]
-            },
-            {
-                "name": "Floppy speed",
-                "id": 9,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000004",
-                "defaultval": 0,
-                "mask": "0xFFFC7FFF",
-                "options": [
-                    {
-                        "value": "0x38000",
-                        "name": "Real"
-                    },
-                    {
-                        "value": "0x20000",
-                        "name": "XDF/DIM turbo"
-                    },
-                    {
-                        "value": "0x18000",
-                        "name": "D88 turbo"
-                    },
-                    {
-                        "value": "0x0",
-                        "name": "Turbo drives"
-                    }
-                ]
-            },
-            {
-                "name": "Disk change / SxSI boot",
-                "id": 13,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000008",
-                "defaultval": 0,
-                "mask": "0xFFFFAFFF",
-                "options": [
-                    {
-                        "value": "0x0",
-                        "name": "Auto"
-                    },
-                    {
-                        "value": "0x1000",
-                        "name": "Auto, SxSI boot"
-                    },
-                    {
-                        "value": "0x4000",
-                        "name": "Manual"
-                    },
-                    {
-                        "value": "0x5000",
-                        "name": "Manual, SxSI boot"
-                    }
-                ]
-            },
-            {
-                "name": "Video mode",
-                "id": 10,
-                "type": "list",
-                "enabled": true,
-                "persist": true,
-                "address": "0xF0000008",
-                "defaultval": 32,
-                "mask": "0xFFFF7FDF",
-                "options": [
-                    {
-                        "value": "0x20",
-                        "name": "Native"
-                    },
-                    {
-                        "value": "0x8020",
-                        "name": "Native, original Hz"
-                    }
-                ]
             },
             {
                 "name": "Visible memory",
@@ -366,6 +150,254 @@
                     {
                         "value": "0x600",
                         "name": "12MB"
+                    }
+                ]
+            },
+            {
+                "name": "Floppy speed",
+                "id": 9,
+                "type": "list",
+                "enabled": true,
+                "persist": false,
+                "address": "0xF0000004",
+                "defaultval": 0,
+                "mask": "0xFFFC7FFF",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "Turbo drives"
+                    },
+                    {
+                        "value": "0x20000",
+                        "name": "XDF/DIM turbo"
+                    },
+                    {
+                        "value": "0x18000",
+                        "name": "D88 turbo"
+                    },
+                    {
+                        "value": "0x38000",
+                        "name": "Real"
+                    }
+                ]
+            },
+            {
+                "name": "Disk change / SxSI boot",
+                "id": 13,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000008",
+                "defaultval": 0,
+                "mask": "0xFFFFAFFF",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "Auto"
+                    },
+                    {
+                        "value": "0x1000",
+                        "name": "Auto, SxSI boot"
+                    },
+                    {
+                        "value": "0x4000",
+                        "name": "Manual"
+                    },
+                    {
+                        "value": "0x5000",
+                        "name": "Manual, SxSI boot"
+                    }
+                ]
+            },
+            {
+                "name": "Video mode",
+                "id": 10,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000008",
+                "defaultval": 0,
+                "mask": "0xFFFF7FDF",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "Arcade fill"
+                    },
+                    {
+                        "value": "0x20",
+                        "name": "Native"
+                    },
+                    {
+                        "value": "0x8020",
+                        "name": "Native, original Hz"
+                    },
+                    {
+                        "value": "0x8000",
+                        "name": "Arcade fill, original Hz"
+                    }
+                ]
+            },
+            {
+                "name": "Joy1 type",
+                "id": 14,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000004",
+                "defaultval": 0,
+                "mask": "0xFFFFFF1F",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "2 Button"
+                    },
+                    {
+                        "value": "0x40",
+                        "name": "MegaDrive 3"
+                    },
+                    {
+                        "value": "0x60",
+                        "name": "Magical 6"
+                    },
+                    {
+                        "value": "0x80",
+                        "name": "Capcom 6"
+                    },
+                    {
+                        "value": "0xA0",
+                        "name": "Double-DPad"
+                    },
+                    {
+                        "value": "0xC0",
+                        "name": "CyberStick"
+                    }
+                ]
+            },
+            {
+                "name": "Joy2 type",
+                "id": 15,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000004",
+                "defaultval": 0,
+                "mask": "0xFFFF8FFF",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "2 Button"
+                    },
+                    {
+                        "value": "0x2000",
+                        "name": "MegaDrive 3"
+                    },
+                    {
+                        "value": "0x3000",
+                        "name": "Magical 6"
+                    },
+                    {
+                        "value": "0x4000",
+                        "name": "Capcom 6"
+                    },
+                    {
+                        "value": "0x5000",
+                        "name": "Double-DPad"
+                    },
+                    {
+                        "value": "0x6000",
+                        "name": "CyberStick"
+                    }
+                ]
+            },
+            {
+                "name": "Turbo",
+                "id": 16,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000004",
+                "defaultval": 0,
+                "mask": "0xFFE3FFFF",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "Off"
+                    },
+                    {
+                        "value": "0x40000",
+                        "name": "L, 10 per second"
+                    },
+                    {
+                        "value": "0x80000",
+                        "name": "L, 15 per second"
+                    },
+                    {
+                        "value": "0xC0000",
+                        "name": "L, 30 per second"
+                    },
+                    {
+                        "value": "0x140000",
+                        "name": "R, 10 per second"
+                    },
+                    {
+                        "value": "0x180000",
+                        "name": "R, 15 per second"
+                    },
+                    {
+                        "value": "0x1C0000",
+                        "name": "R, 30 per second"
+                    }
+                ]
+            },
+            {
+                "name": "Keyboard / pad swap",
+                "id": 17,
+                "type": "list",
+                "enabled": true,
+                "persist": true,
+                "address": "0xF0000004",
+                "defaultval": 0,
+                "mask": "0xFFFFF7E3",
+                "options": [
+                    {
+                        "value": "0x0",
+                        "name": "MiSTer"
+                    },
+                    {
+                        "value": "0x4",
+                        "name": "JP Func."
+                    },
+                    {
+                        "value": "0x8",
+                        "name": "JP Pos."
+                    },
+                    {
+                        "value": "0xC",
+                        "name": "US Std"
+                    },
+                    {
+                        "value": "0x10",
+                        "name": "US Alt"
+                    },
+                    {
+                        "value": "0x800",
+                        "name": "Swap, MiSTer"
+                    },
+                    {
+                        "value": "0x804",
+                        "name": "Swap, JP Func."
+                    },
+                    {
+                        "value": "0x808",
+                        "name": "Swap, JP Pos."
+                    },
+                    {
+                        "value": "0x80C",
+                        "name": "Swap, US Std"
+                    },
+                    {
+                        "value": "0x810",
+                        "name": "Swap, US Alt"
                     }
                 ]
             }

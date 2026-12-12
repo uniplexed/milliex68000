@@ -53,6 +53,8 @@ module x68k_native_crtc #(parameter FALLBACK = 0)
 	output              HRTC,   // Hblank out
 	output              VRTC_b,
 	output              HRTC_b,
+	output              VRTC_c, // POCKET: "Arcade fill" blanking (mister_sync)
+	output              HRTC_c,
 	output              VIDEN,  // Video DE
 	output              HCOMP,  // Signals the start of a new line
 	output              VCOMP,  // Signals the start of a new frame
@@ -153,7 +155,7 @@ module x68k_native_crtc #(parameter FALLBACK = 0)
         .LRAMSEL(scan_LRAMSEL), .LRAMADR(LRAMADR),
         .RFOUT(RFOUT), .GFOUT(GFOUT), .BFOUT(BFOUT),
         .HSYNC(HSYNC), .VSYNC(VSYNC), .HRTC(HRTC), .VRTC(VRTC),
-        .HRTC_b(HRTC_b), .VRTC_b(VRTC_b), .VIDEN(VIDEN),
+        .HRTC_b(HRTC_b), .VRTC_b(VRTC_b), .HRTC_c(HRTC_c), .VRTC_c(VRTC_c), .VIDEN(VIDEN),
         .HCOMP(line_event), .VPSTART(frame_event), .f1(timing_f1),
         .stretch_en(stretch_s[1]), .frame_min(frame_min));
 

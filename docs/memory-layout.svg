@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 454" width="980" role="img">
+<title>Memory layout of MillieX68000</title>
+<desc>Which chip of the Analogue Pocket holds each of the X68000&#x27;s memories, with its address in the X68000&#x27;s map.</desc>
+<style>
+svg{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.bg{fill:#fbfaf7}.t{font-size:14px;font-weight:600;fill:#24231f}.s{font-size:12px;fill:#62605a}
+.band{font-size:11.5px;font-weight:700;letter-spacing:.09em;fill:#62605a}
+.box{stroke:#c9c6bc;stroke-width:1}.a{stroke:#85837c;stroke-width:1.4;fill:none}.ah{fill:#85837c}
+.host{fill:#ececea}.cd{fill:#e3ecf8}.con{fill:#e3f1e5}.out{fill:#f7ead9}.mem{fill:#eee6f4}
+.dot{fill:#7a5c94}.grid{stroke:#e2dfd6;stroke-width:1}
+@media (prefers-color-scheme:dark){
+.bg{fill:#1c1b19}.t{fill:#ecebe6}.s,.band{fill:#a3a19a}.box{stroke:#4a4944}.a{stroke:#8f8d86}.ah{fill:#8f8d86}
+.host{fill:#2c2c2a}.cd{fill:#22303f}.con{fill:#22362a}.out{fill:#3c3020}.mem{fill:#33283a}
+.dot{fill:#c3a6dc}.grid{stroke:#34332f}
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="bg" width="980" height="454"/>
+<text class="band" x="14" y="24">THE X68000&#8217;S MEMORY MAP</text><text class="band" x="620" y="24">THE POCKET&#8217;S MEMORY CHIPS</text>
+<rect class="box mem" x="620" y="34" width="346" height="82" rx="8"/><text class="t" x="633" y="56">PSRAM 0, 16 MB</text><text class="s" x="633" y="74">main RAM, 12 MB</text><text class="s" x="633" y="90">IPL and character ROM</text><text class="s" x="633" y="106">(boot.rom), 1 MB</text>
+<rect class="box mem" x="620" y="128" width="346" height="66" rx="8"/><text class="t" x="633" y="150">SDRAM, 64 MB</text><text class="s" x="633" y="168">graphics RAM, 512 KB</text><text class="s" x="633" y="184">floppy track buffers</text>
+<rect class="box mem" x="620" y="206" width="346" height="66" rx="8"/><text class="t" x="633" y="228">PSRAM 1, 16 MB</text><text class="s" x="633" y="246">text RAM, 512 KB,</text><text class="s" x="633" y="262">read in bursts</text>
+<rect class="box mem" x="620" y="284" width="346" height="82" rx="8"/><text class="t" x="633" y="306">Inside the FPGA</text><text class="s" x="633" y="324">sprites, palettes, the</text><text class="s" x="633" y="340">16 KB battery SRAM,</text><text class="s" x="633" y="356">sound tables</text>
+<rect class="box mem" x="620" y="378" width="346" height="50" rx="8"/><text class="t" x="633" y="400">SRAM, 256 KB</text><text class="s" x="633" y="418">not used</text>
+<rect class="box host" x="14" y="34" width="380" height="26" rx="5"/><text class="s" x="24" y="51" style="font-family:ui-monospace,Consolas,monospace">$000000-$BFFFFF</text><text class="t" x="164" y="52" style="font-size:13px">main RAM, 12 MB</text>
+<path class="a" marker-end="url(#ah)" d="M394 47 L434 47 L434 51 L618 51"/>
+<rect class="box host" x="14" y="68" width="380" height="26" rx="5"/><text class="s" x="24" y="85" style="font-family:ui-monospace,Consolas,monospace">$C00000-$DFFFFF</text><text class="t" x="164" y="86" style="font-size:13px">graphics RAM, 512 KB</text>
+<path class="a" marker-end="url(#ah)" d="M394 81 L468 81 L468 145 L618 145"/>
+<rect class="box host" x="14" y="102" width="380" height="26" rx="5"/><text class="s" x="24" y="119" style="font-family:ui-monospace,Consolas,monospace">$E00000-$E7FFFF</text><text class="t" x="164" y="120" style="font-size:13px">text RAM, 512 KB</text>
+<path class="a" marker-end="url(#ah)" d="M394 115 L502 115 L502 223 L618 223"/>
+<rect class="box host" x="14" y="136" width="380" height="26" rx="5"/><text class="s" x="24" y="153" style="font-family:ui-monospace,Consolas,monospace">$E82000-$E823FF</text><text class="t" x="164" y="154" style="font-size:13px">palettes</text>
+<path class="a" marker-end="url(#ah)" d="M394 149 L536 149 L536 301 L618 301"/>
+<rect class="box host" x="14" y="170" width="380" height="26" rx="5"/><text class="s" x="24" y="187" style="font-family:ui-monospace,Consolas,monospace">$EB0000-$EBFFFF</text><text class="t" x="164" y="188" style="font-size:13px">sprites and background</text>
+<path class="a" marker-end="url(#ah)" d="M394 183 L536 183 L536 301 L618 301"/>
+<rect class="box host" x="14" y="204" width="380" height="26" rx="5"/><text class="s" x="24" y="221" style="font-family:ui-monospace,Consolas,monospace">$ED0000-$ED3FFF</text><text class="t" x="164" y="222" style="font-size:13px">battery SRAM, 16 KB</text>
+<path class="a" marker-end="url(#ah)" d="M394 217 L536 217 L536 301 L618 301"/>
+<rect class="box host" x="14" y="238" width="380" height="26" rx="5"/><text class="s" x="24" y="255" style="font-family:ui-monospace,Consolas,monospace">$F00000-$FBFFFF</text><text class="t" x="164" y="256" style="font-size:13px">character ROM</text>
+<path class="a" marker-end="url(#ah)" d="M394 251 L434 251 L434 51 L618 51"/>
+<rect class="box host" x="14" y="272" width="380" height="26" rx="5"/><text class="s" x="24" y="289" style="font-family:ui-monospace,Consolas,monospace">$FE0000-$FFFFFF</text><text class="t" x="164" y="290" style="font-size:13px">IPL ROM</text>
+<path class="a" marker-end="url(#ah)" d="M394 285 L434 285 L434 51 L618 51"/>
+</svg>
